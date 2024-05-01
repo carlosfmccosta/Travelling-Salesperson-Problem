@@ -19,7 +19,7 @@ void Graph::addEdge(const Edge& edge) {
         edges.resize(origin + 1);
     }
     edges[origin].push_back(edge);
-    std::cout << "size of edges[" << origin << "] is " << edges[origin].size() << "\n";
+    //std::cout << "size of edges[" << origin << "] is " << edges[origin].size() << "\n";
 }
 
 int Graph::numVertices() const {
