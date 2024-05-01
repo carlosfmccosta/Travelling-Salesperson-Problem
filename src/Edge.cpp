@@ -28,3 +28,8 @@ std::istream& operator>>(std::istream& is, Edge& edge) {
     is >> edge.origin >> comma >> edge.destination >> comma >> edge.distance;
     return is;
 }
+
+Edge Edge::getReverseEdge() const{
+    Edge result(destination, origin, distance);
+    return result;
+}

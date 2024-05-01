@@ -17,7 +17,7 @@ public:
      * @param path The resulting path of the TSP solution
      * @return The minimum distance of the TSP solution
      */
-    static unsigned int tspBacktracking(const Graph& graph, std::vector<int>& path);
+    static double tspBacktracking(const Graph& graph, std::vector<int>& path);
 
 private:
     /**
@@ -36,7 +36,7 @@ private:
      * @param currentPath The current path being explored.
      * @param visited Vector indicating which vertices have been visited.
      */
-    static void tspBTRec(const Graph& graph, unsigned int n, unsigned int count, unsigned int currentPos, unsigned int currentValue, unsigned int &minValue, std::vector<int>& path, std::vector<int>& currentPath, std::vector<bool>& visited);
+    static void tspBTRec(const Graph& graph, unsigned int n, unsigned int count, unsigned int currentPos, double currentValue, double &minValue, std::vector<int>& path, std::vector<int>& currentPath, std::vector<bool>& visited);
 
     /**
      * @brief Checks if there is a path from the current node to the root node in the graph.

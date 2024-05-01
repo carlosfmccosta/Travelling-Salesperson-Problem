@@ -12,7 +12,7 @@
  * @brief Represents an edge in a graph.
  */
 class Edge {
-private:
+public:
     int origin; ///< Origin vertex ID of the edge
     int destination; ///< Destination vertex ID of the edge
     double distance; ///< Distance of the edge
@@ -56,6 +56,16 @@ public:
      * @return Reference to the input stream
      */
     friend std::istream& operator>>(std::istream& is, Edge& edge);
+
+    /**
+     * @brief Returns the reverse edge of a given edge.
+     *
+     * This function takes an edge and returns its reverse edge.
+     * The reverse edge is defined as the edge with its source and target vertices swapped.
+     *
+     * @return The reverse edge of the given edge.
+     */
+    Edge getReverseEdge() const;
 };
 
 

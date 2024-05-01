@@ -59,6 +59,17 @@ public:
      * @return Vector of edges in the graph
      */
     std::vector<std::vector<Edge>> getEdges() const;
+
+    /**
+     * @brief Resizes the edges vector to accommodate the specified number of vertices.
+     *
+     * This function resizes the edges vector to ensure it has enough space to store edges
+     * for the given number of vertices. If the edges vector already has enough capacity,
+     * it does nothing.
+     *
+     * @param numVertices The number of vertices in the graph.
+     */
+    void resizeEdgesVector(size_t numVertices);
 };
 
 

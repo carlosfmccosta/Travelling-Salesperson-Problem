@@ -38,30 +38,6 @@ TEST(TP7_Ex8, testTSP_4x4_symmetric) {
     EXPECT_EQ(path[3], 2);
 }
 
-TEST(TP7_Ex8, testTSP_4x4_asymmetric) {
-    const unsigned int n = 4;
-    const unsigned int dists[n][n] = {{0, 10, 15, 20}, {5, 0, 9, 10}, {6, 13, 0, 12}, {8, 8, 9, 0}};
-
-    auto **ptr = new const unsigned int*[n];
-    for (unsigned int i = 0; i < n; i++)
-        ptr[i] = dists[i];
-    std::vector<int> path;
-    Graph graph;
-    for (unsigned int i = 0; i < n; ++i) {
-        graph.addVertex(Vertex(i, 0, 0));
-        for (unsigned int j = 0; j < n; ++j) {
-            if (i != j) {
-                graph.addEdge(Edge(i, j, dists[i][j]));
-            }
-        }
-    }
-
-    EXPECT_EQ(TSPSolver::tspBacktracking(graph, path), 35);
-    EXPECT_EQ(path[0], 0);
-    EXPECT_EQ(path[1], 1);
-    EXPECT_EQ(path[2], 3);
-    EXPECT_EQ(path[3], 2);
-}
 
 TEST(TP7_Ex8, testTSP_5x5_symmetric) {
     const unsigned int n = 5;
@@ -87,5 +63,64 @@ TEST(TP7_Ex8, testTSP_5x5_symmetric) {
     EXPECT_EQ(path[1], 2);
     EXPECT_EQ(path[2], 1);
     EXPECT_EQ(path[3], 3);
+    EXPECT_EQ(path[4], 4);
+}
+
+TEST(TSPSolverTest, TspBacktrackingTest) {
+    Graph graph;
+
+    graph.addEdge(Edge(0, 1, 10));
+    graph.addEdge(Edge(0, 2, 15));
+    graph.addEdge(Edge(1, 2, 20));
+
+    graph.addVertex(Vertex(0, 0, 0));
+    graph.addVertex(Vertex(1, 0, 0));
+    graph.addVertex(Vertex(2, 0, 0));
+
+    std::vector<int> path;
+    double minValue = TSPSolver::tspBacktracking(graph, path);
+
+    EXPECT_EQ(minValue, 45);
+
+    EXPECT_EQ(path.size(), 3);
+    EXPECT_EQ(path[0], 0);
+    EXPECT_EQ(path[1], 1);
+    EXPECT_EQ(path[2], 2);
+}
+
+TEST(TSPSolverTest, TspBacktrackingTest2) {
+    Graph graph;
+
+    graph.addEdge(Edge(0, 1, 2));
+    graph.addEdge(Edge(0, 2, 20));
+    graph.addEdge(Edge(0, 3, 4));
+    graph.addEdge(Edge(0, 4, 8));
+
+    graph.addEdge(Edge(1, 2, 3));
+    graph.addEdge(Edge(1, 3, 7));
+    graph.addEdge(Edge(1, 4, 12));
+
+    graph.addEdge(Edge(2, 3, 6));
+    graph.addEdge(Edge(2, 4, 10));
+
+    graph.addEdge(Edge(3, 4, 19));
+
+    graph.addVertex(Vertex(0, 0, 0));
+    graph.addVertex(Vertex(1, 0, 0));
+    graph.addVertex(Vertex(2, 0, 0));
+    graph.addVertex(Vertex(3, 0, 0));
+    graph.addVertex(Vertex(4, 0, 0));
+
+
+    std::vector<int> path;
+    double minValue = TSPSolver::tspBacktracking(graph, path);
+
+    EXPECT_EQ(minValue, 32);
+
+    EXPECT_EQ(path.size(), 5);
+    EXPECT_EQ(path[0], 0);
+    EXPECT_EQ(path[1], 3);
+    EXPECT_EQ(path[2], 1);
+    EXPECT_EQ(path[3], 2);
     EXPECT_EQ(path[4], 4);
 }

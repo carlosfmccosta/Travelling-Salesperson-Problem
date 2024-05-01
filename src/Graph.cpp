@@ -14,11 +14,14 @@ void Graph::addVertex(const Vertex& vertex) {
 
 void Graph::addEdge(const Edge& edge) {
     int origin = edge.getOrigin();
+    int dest = edge.getDestination();
     int numVertices = edges.size();
-    if (origin >= numVertices) {
-        edges.resize(origin + 1);
+    int maxId = std::max(origin, dest);
+    if (maxId >= numVertices) {
+        edges.resize(maxId + 1);
     }
     edges[origin].push_back(edge);
+    edges[dest].emplace_back(edge.destination, edge.origin, edge.distance);
     //std::cout << "size of edges[" << origin << "] is " << edges[origin].size() << "\n";
 }
 
@@ -40,4 +43,7 @@ std::vector<Vertex> Graph::getVertices() const {
 
 std::vector<std::vector<Edge>> Graph::getEdges() const {
     return edges;
+}
+void Graph::resizeEdgesVector(size_t numVertices){
+    edges.resize(numVertices);
 }

@@ -5,8 +5,7 @@
 #include "DataManager.h"
 
 
-void DataManager::populateFromFiles(Graph& graph, const std::string& edgeFilePath, const std::string& vertexFilePath) {
-    std::cout << "TEST";
+void DataManager::populateFromFiles(Graph* graph, const std::string& edgeFilePath, const std::string& vertexFilePath) {
     if (!vertexFilePath.empty()) {
         populateFromEdgeFile(edgeFilePath, graph);
         populateFromVertexFile(vertexFilePath, graph);
@@ -24,7 +23,7 @@ bool DataManager::isHeader(const std::string& line) {
     return false;
 }
 
-void DataManager::populateFromEdgeFile(const std::string& filePath, Graph& graph) {
+void DataManager::populateFromEdgeFile(const std::string& filePath, Graph* graph) {
     std::ifstream fin(filePath);
     if (!fin.is_open()) {
         std::cerr << "Failed to open file: " << filePath << std::endl;
@@ -43,7 +42,7 @@ void DataManager::populateFromEdgeFile(const std::string& filePath, Graph& graph
             std::cerr << "Error reading edge data!" << std::endl;
             return;
         }
-        graph.addEdge(edge);
+        graph->addEdge(edge);
         std::cout << "Added edge: " << edge.getOrigin() << " -> " << edge.getDestination() << " (Distance: " << edge.getDistance() << ")" << std::endl;
     }
     // Read remaining lines
@@ -54,14 +53,14 @@ void DataManager::populateFromEdgeFile(const std::string& filePath, Graph& graph
             std::cerr << "Error reading edge data!" << std::endl;
             break;
         }
-        graph.addEdge(edge);
+        graph->addEdge(edge);
         std::cout << "Added edge: " << edge.getOrigin() << " -> " << edge.getDestination() << " (Distance: " << edge.getDistance() << ")" << std::endl;
     }
 
     fin.close();
 }
 
-void DataManager::populateFromVertexFile(const std::string& filePath, Graph& graph) {
+void DataManager::populateFromVertexFile(const std::string& filePath, Graph* graph) {
     std::ifstream fin(filePath);
     if (!fin.is_open()) {
         std::cerr << "Failed to open file: " << filePath << std::endl;
@@ -80,7 +79,7 @@ void DataManager::populateFromVertexFile(const std::string& filePath, Graph& gra
             std::cerr << "Error reading vertex data!" << std::endl;
             return;
         }
-        graph.addVertex(vertex);
+        graph->addVertex(vertex);
         std::cout << "Added vertex: " << vertex.getId() << " (Longitude: " << vertex.getLongitude() << ", Latitude: " << vertex.getLatitude() << ")" << std::endl;
     }
 
@@ -92,7 +91,7 @@ void DataManager::populateFromVertexFile(const std::string& filePath, Graph& gra
             std::cerr << "Error reading vertex data!" << std::endl;
             break;
         }
-        graph.addVertex(vertex);
+        graph->addVertex(vertex);
         std::cout << "Added vertex: " << vertex.getId() << " (Longitude: " << vertex.getLongitude() << ", Latitude: " << vertex.getLatitude() << ")" << std::endl;
     }
 
@@ -100,7 +99,7 @@ void DataManager::populateFromVertexFile(const std::string& filePath, Graph& gra
 }
 
 
-void DataManager::populateFromEdgeOnly(const std::string& filePath, Graph& graph) {
+void DataManager::populateFromEdgeOnly(const std::string& filePath, Graph* graph) {
     int maxNodeId = -1;
     std::ifstream fin(filePath);
     if (!fin.is_open()) {
@@ -120,7 +119,7 @@ void DataManager::populateFromEdgeOnly(const std::string& filePath, Graph& graph
             std::cerr << "Error reading edge data!" << std::endl;
             return;
         }
-        graph.addEdge(edge);
+        graph->addEdge(edge);
     }
 
     // Read remaining lines
@@ -131,15 +130,14 @@ void DataManager::populateFromEdgeOnly(const std::string& filePath, Graph& graph
             std::cerr << "Error reading edge data!" << std::endl;
             break;
         }
-        graph.addEdge(edge);
+        graph->addEdge(edge);
         maxNodeId = std::max(std::max(maxNodeId, edge.getOrigin()), edge.getDestination());
     }
 
     fin.close();
-
     // Add dummy vertices with ID from 0 to maxNodeId
     for (int i = 0; i <= maxNodeId; ++i) {
-        graph.addVertex(Vertex(i, 0.0, 0.0));
+        graph->addVertex(Vertex(i, 0.0, 0.0));
     }
 }
 

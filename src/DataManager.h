@@ -24,7 +24,7 @@ public:
      * @param edgeFilePath File path of the edge data
      * @param vertexFilePath File path of the vertex data
      */
-    void populateFromFiles(Graph& graph, const std::string& edgeFilePath, const std::string& vertexFilePath = "");
+    void populateFromFiles(Graph* graph, const std::string& edgeFilePath, const std::string& vertexFilePath = "");
 
 private:
 
@@ -40,21 +40,21 @@ private:
      * @param filePath File path of the edge data
      * @param graph Graph object to populate
      */
-    void populateFromEdgeFile(const std::string& filePath, Graph& graph);
+    void populateFromEdgeFile(const std::string& filePath, Graph* graph);
 
     /**
      * @brief Populate the graph from a vertex file.
      * @param filePath File path of the vertex data
      * @param graph Graph object to populate
      */
-    void populateFromVertexFile(const std::string& filePath, Graph& graph);
+    void populateFromVertexFile(const std::string& filePath, Graph* graph);
 
     /**
      * @brief Populate the graph using only an edge file.
      * @param filePath File path of the edge data
      * @param graph Graph object to populate
      */
-    void populateFromEdgeOnly(const std::string& filePath, Graph& graph);
+    void populateFromEdgeOnly(const std::string& filePath, Graph* graph);
 };
 
 
