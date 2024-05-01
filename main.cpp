@@ -1,9 +1,8 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
-#include "src/Vertex.h"
-#include "src/Edge.h"
-
+#include "src/DataManager.h"
+#include "src/Graph.h"
 bool isHeader(const std::string& line) {
     for (char c : line) {
         if (isalpha(c)) {
@@ -15,9 +14,14 @@ bool isHeader(const std::string& line) {
 
 using namespace std;
 int main() {
+    Graph graph;
+    DataManager dataManager;
+    std::string edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_25.csv";
+    std::string vertexFilePath = "../dataset/Extra_Fully_Connected_Graphs/nodes.csv";
     std::cout << "Hello, World!" << std::endl;
    // std::ifstream fin("../dataset/Toy_Graphs/tourism.csv");
-    std::ifstream fin("../dataset/Extra_Fully_Connected_Graphs/edges_25.csv");
+
+    std::ifstream fin(edgeFilePath);
     if (!fin.is_open()) {
         std::cout << "Failed to open file!" << std::endl;
         return 1;

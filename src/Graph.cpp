@@ -2,17 +2,24 @@
 // Created by goncalo on 01-05-2024.
 //
 
+#include <iostream>
 #include "Graph.h"
 
 
-Graph::Graph() {}
+Graph::Graph() : vertices(), edges() {}
 
 void Graph::addVertex(const Vertex& vertex) {
     vertices.push_back(vertex);
 }
 
 void Graph::addEdge(const Edge& edge) {
-    edges[edge.getOrigin()].push_back(edge);
+    int origin = edge.getOrigin();
+    int numVertices = edges.size();
+    if (origin >= numVertices) {
+        edges.resize(origin + 1);
+    }
+    edges[origin].push_back(edge);
+    std::cout << "size of edges[" << origin << "] is " << edges[origin].size() << "\n";
 }
 
 int Graph::numVertices() const {

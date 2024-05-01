@@ -2,6 +2,7 @@
 // Created by goncalo on 01-05-2024.
 //
 
+#include <iostream>
 #include "Edge.h"
 
 Edge::Edge()
