@@ -26,10 +26,10 @@ TEST(GraphTest, GetVertices) {
 
     const auto& vertices = graph.getVertices();
 
-    EXPECT_EQ(vertices.size(), 3);
-    EXPECT_EQ(vertices[0].getId(), 0);
-    EXPECT_EQ(vertices[1].getId(), 1);
-    EXPECT_EQ(vertices[2].getId(), 2);
+    EXPECT_EQ(vertices->size(), 3);
+    EXPECT_EQ(vertices->at(0).getId(), 0);
+    EXPECT_EQ(vertices->at(1).getId(), 1);
+    EXPECT_EQ(vertices->at(2).getId(), 2);
 }
 
 TEST(GraphTest, GetEdges) {
@@ -44,10 +44,10 @@ TEST(GraphTest, GetEdges) {
 
     const auto& edges = graph.getEdges();
 
-    EXPECT_EQ(edges.size(), 3);
-    EXPECT_EQ(edges[0].size(), 1);
-    EXPECT_EQ(edges[1].size(), 2);
-    EXPECT_EQ(edges[2].size(), 1);
+    EXPECT_EQ(edges->size(), 3);
+    EXPECT_EQ(edges->at(0).size(), 1);
+    EXPECT_EQ(edges->at(1).size(), 2);
+    EXPECT_EQ(edges->at(2).size(), 1);
 }
 
 

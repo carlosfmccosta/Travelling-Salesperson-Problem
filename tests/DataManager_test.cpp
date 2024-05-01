@@ -25,18 +25,18 @@ TEST(DataManagerTest, PopulateFromFile) {
     std::string vertexFilename = createTempFile(vertexData);
 
     Graph graph;
-    dataManager.populateFromFiles(graph, edgeFilename, vertexFilename);
+    dataManager.populateFromFiles(&graph, edgeFilename, vertexFilename);
 
-    ASSERT_EQ(graph.getEdges().size(), 3);
-    ASSERT_EQ(graph.getVertices().size(), 3);
+    ASSERT_EQ(graph.getEdges()->size(), 3);
+    ASSERT_EQ(graph.getVertices()->size(), 3);
 
-    EXPECT_EQ(graph.getEdges()[0].size(), 2);
-    EXPECT_EQ(graph.getEdges()[1].size(), 2);
-    EXPECT_EQ(graph.getEdges()[2].size(), 2);
+    EXPECT_EQ(graph.getEdges()->at(0).size(), 2);
+    EXPECT_EQ(graph.getEdges()->at(1).size(), 2);
+    EXPECT_EQ(graph.getEdges()->at(2).size(), 2);
 
-    EXPECT_EQ(graph.getVertices()[0].getId(), 0);
-    EXPECT_EQ(graph.getVertices()[1].getId(), 1);
-    EXPECT_EQ(graph.getVertices()[2].getId(), 2);
+    EXPECT_EQ(graph.getVertices()->at(0).getId(), 0);
+    EXPECT_EQ(graph.getVertices()->at(1).getId(), 1);
+    EXPECT_EQ(graph.getVertices()->at(2).getId(), 2);
 
     std::remove(edgeFilename.c_str());
     std::remove(vertexFilename.c_str());
@@ -55,16 +55,16 @@ TEST(DataManagerTest, PopulateFromEdgeFileOnly) {
     std::string edgeFilename = createTempFile(edgeData);
 
     Graph graph;
-    dataManager.populateFromFiles(graph, edgeFilename);
+    dataManager.populateFromFiles(&graph, edgeFilename);
 
-    ASSERT_EQ(graph.getEdges().size(), 4);
-    ASSERT_EQ(graph.getVertices().size(), 4);
+    ASSERT_EQ(graph.getEdges()->size(), 4);
+    ASSERT_EQ(graph.getVertices()->size(), 4);
 
     const auto& edges = graph.getEdges();
-    EXPECT_EQ(edges[0].size(), 3);
-    EXPECT_EQ(edges[1].size(), 4);
-    EXPECT_EQ(edges[2].size(), 4);
-    EXPECT_EQ(edges[3].size(), 3);
+    EXPECT_EQ(edges->at(0).size(), 3);
+    EXPECT_EQ(edges->at(1).size(), 4);
+    EXPECT_EQ(edges->at(2).size(), 4);
+    EXPECT_EQ(edges->at(3).size(), 3);
 
     std::remove(edgeFilename.c_str());
 }

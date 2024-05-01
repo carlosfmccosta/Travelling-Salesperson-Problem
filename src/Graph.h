@@ -28,13 +28,13 @@ public:
      * @brief Add a vertex to the graph.
      * @param vertex Vertex to add to the graph
      */
-    void addVertex(const Vertex& vertex);
+    void addVertex(const Vertex &vertex);
 
     /**
      * @brief Add an edge to the graph.
      * @param edge Edge to add to the graph
      */
-    void addEdge(const Edge& edge);
+    void addEdge(const Edge &edge);
 
     /**
      * @brief Get the number of vertices in the graph.
@@ -52,13 +52,13 @@ public:
      * @brief Get the vector of vertices in the graph.
      * @return Vector of vertices in the graph
      */
-    std::vector<Vertex> getVertices() const;
+    const std::vector<Vertex> *getVertices() const;
 
     /**
      * @brief Get the vector of edges in the graph.
      * @return Vector of edges in the graph
      */
-    std::vector<std::vector<Edge>> getEdges() const;
+    const std::vector<std::vector<Edge>> *getEdges() const;
 
     /**
      * @brief Resizes the edges vector to accommodate the specified number of vertices.
@@ -70,8 +70,8 @@ public:
      * @param numVertices The number of vertices in the graph.
      */
     void resizeEdgesVector(size_t numVertices);
+
+    void addEdgeWithAttributes(int origin, int destination, double distance);
 };
-
-
 
 #endif //DA2324_PRJ2_G106_GRAPH_H

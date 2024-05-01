@@ -5,13 +5,12 @@
 #include "TSPSolver.h"
 #include <iostream>
 #include <climits>
-
-
+#include <chrono>
 
 
 bool TSPSolver::hasPathToRoot(const Graph& graph, unsigned int currentPos) {
-    for(size_t i = 0; i < graph.getEdges()[currentPos].size(); i++){
-        Edge dest = graph.getEdges()[currentPos][i];
+    for(size_t i = 0; i < graph.getEdges()->at(currentPos).size(); i++){
+        Edge dest = graph.getEdges()->at(currentPos)[i];
         if(dest.getDestination() == 0){
             return true;
         }
@@ -25,7 +24,7 @@ void TSPSolver::tspBTRec(const Graph& graph, unsigned int n, unsigned int count,
    // std::cout << "N: " << n << " COUNT: " << count << " currentPos: " << currentPos <<" currentValue: " << currentValue << " minValue: " << minValue << " path.size: " << path.size() << " currentPath.size: " << currentPath.size() << " visited.size: " << visited.size() << "\n";
   //  std::cout << "adjacent size of currentPos: " << graph.getEdges()[currentPos].size() << "\n";
     if(count == n && hasPathToRoot(graph, currentPos)){
-        currentValue += graph.getEdges()[currentPos][0].getDistance();
+        currentValue += graph.getEdges()->at(currentPos)[0].getDistance();
         if (currentValue < minValue) {
             minValue = currentValue;
             path = currentPath;
@@ -35,8 +34,8 @@ void TSPSolver::tspBTRec(const Graph& graph, unsigned int n, unsigned int count,
         return;
     }
 
-    for(size_t i = 0; i < graph.getEdges()[currentPos].size();i++){
-        Edge dest = graph.getEdges()[currentPos][i];
+    for(size_t i = 0; i < graph.getEdges()->at(currentPos).size();i++){
+        Edge dest = graph.getEdges()->at(currentPos)[i];
         if(!visited[dest.getDestination()] && dest.getDistance()){
             visited[dest.getDestination()] = true;
             currentPath.push_back(dest.getDestination());
@@ -51,6 +50,7 @@ void TSPSolver::tspBTRec(const Graph& graph, unsigned int n, unsigned int count,
 
 // Function to solve TSP using backtracking algorithm
 double TSPSolver::tspBacktracking(const Graph& graph, std::vector<int>& path) {
+   // auto start = std::chrono::high_resolution_clock::now();
     unsigned int n = graph.numVertices();
     std::vector<bool> visited(n, false);
     std::vector<int> currentPath = {0};
@@ -61,5 +61,8 @@ double TSPSolver::tspBacktracking(const Graph& graph, std::vector<int>& path) {
     double currentValue = 0;
     double minValue = INT_MAX;
     tspBTRec(graph, n, count, currentPos, currentValue, minValue, path, currentPath, visited);
+   // auto end = std::chrono::high_resolution_clock::now();
+   // std::chrono::duration<double> backtracking_duration = end - start;
+   // std::cout << " time " << backtracking_duration.count() << "\n";
     return minValue;
 }
