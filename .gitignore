@@ -1,0 +1,5 @@
+.idea/
+out/
+cmake-build-debug/*
+*.iml
+dataset/Real_World_Graphs/*
