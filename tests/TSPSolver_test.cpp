@@ -124,3 +124,4 @@ TEST(TSPSolverTest, TspBacktrackingTest2) {
     EXPECT_EQ(path[3], 2);
     EXPECT_EQ(path[4], 4);
 }
+

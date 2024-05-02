@@ -16,7 +16,8 @@ add_executable(DA2324_PRJ2_G106 main.cpp
         src/Edge.cpp
         src/Graph.cpp
         src/DataManager.cpp
-        src/TSPSolver.cpp)
+        src/TSPSolver.cpp
+)
 
 add_executable(GraphTest tests/Graph_test.cpp
         src/Vertex.cpp
@@ -33,9 +34,15 @@ add_executable(TSPSolverTest tests/TSPSolver_test.cpp
         src/Vertex.cpp
         src/Edge.cpp
         src/Graph.cpp
-        src/DataManager.cpp
         src/TSPSolver.cpp)
+
+add_executable(MutablePriorityQueueTest tests/MutablePriorityQueue_test.cpp
+        src/Vertex.cpp
+        src/Edge.cpp
+        src/Graph.cpp
+)
 
 target_link_libraries(GraphTest gtest gtest_main)
 target_link_libraries(DataManagerTest gtest gtest_main)
 target_link_libraries(TSPSolverTest gtest gtest_main)
+target_link_libraries(MutablePriorityQueueTest gtest gtest_main)

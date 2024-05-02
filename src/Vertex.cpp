@@ -21,6 +21,13 @@ double Vertex::getLongitude() const {
     return longitude;
 }
 
+double Vertex::getDistance() const {
+    return dist;
+}
+
+void Vertex::setDistance(double distance){
+    dist = distance;
+}
 std::istream& operator>>(std::istream& in, Vertex& vertex) {
     std::string line;
     if (std::getline(in, line)) {
@@ -34,4 +41,8 @@ std::istream& operator>>(std::istream& in, Vertex& vertex) {
         vertex.latitude = std::stod(token);
     }
     return in;
+}
+
+bool Vertex::operator<(Vertex &vertex) const {
+    return this->dist < vertex.dist;
 }
