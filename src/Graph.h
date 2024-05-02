@@ -14,7 +14,7 @@
  * @brief Represents a graph data structure.
  */
 class Graph {
-private:
+protected:
     std::vector<Vertex> vertices; ///< Vector to store vertices
     std::vector<std::vector<Edge>> edges; ///< Vector of vectors to store edges
 
@@ -72,6 +72,7 @@ public:
     void resizeEdgesVector(size_t numVertices);
 
     void addEdgeWithAttributes(int origin, int destination, double distance);
+    friend class TSPSolver;
 };
 
 #endif //DA2324_PRJ2_G106_GRAPH_H

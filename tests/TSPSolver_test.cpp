@@ -125,3 +125,33 @@ TEST(TSPSolverTest, TspBacktrackingTest2) {
     EXPECT_EQ(path[4], 4);
 }
 
+TEST(PrimAlgorithmTest, BasicTest) {
+    Graph graph;
+
+    graph.addVertex(Vertex(0, 0.0, 0.0));
+    graph.addVertex(Vertex(1, 1.0, 1.0));
+    graph.addVertex(Vertex(2, 2.0, 2.0));
+    graph.addVertex(Vertex(3, 3.0, 3.0));
+
+    graph.addEdge(Edge(0, 1, 10.0)); // Edge from vertex 0 to vertex 1 with distance 10.0
+    graph.addEdge(Edge(1, 2, 15.0)); // Edge from vertex 1 to vertex 2 with distance 15.0
+    graph.addEdge(Edge(2, 3, 20.0)); // Edge from vertex 2 to vertex 3 with distance 20.0
+
+    TSPSolver tspSolver;
+
+    std::vector<std::vector<Edge>> mstEdges = tspSolver.prim(graph);
+
+    ASSERT_EQ(mstEdges.size(), graph.getVertices()->size());
+
+    ASSERT_EQ(mstEdges[0].size(), 1);
+    ASSERT_EQ(mstEdges[1].size(), 2);
+    ASSERT_EQ(mstEdges[2].size(), 2);
+    ASSERT_EQ(mstEdges[3].size(), 1);
+
+    for (size_t i = 0; i < mstEdges.size(); ++i) {
+        for (const Edge& edge : mstEdges[i]) {
+            ASSERT_EQ(edge.getOrigin(), i);
+            ASSERT_EQ(edge.getDestination(), edge.getReverseEdge().getOrigin());
+        }
+    }
+}

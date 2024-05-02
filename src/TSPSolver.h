@@ -6,22 +6,61 @@
 #define DA2324_PRJ2_G106_TSP_SOLVER_H
 
 
+#include <cmath>
 #include "Graph.h"
 
+/**
+ * @brief Class for solving the Traveling Salesperson Problem (TSP).
+ */
 class TSPSolver {
 public:
     /**
-     * @brief Solves the Traveling Salesperson Problem (TSP) using backtracking algorithm.
+     * @brief Solves the Traveling Salesperson Problem (TSP) using the backtracking algorithm.
      *
-     * @param graph The graph representing the TSP problem
-     * @param path The resulting path of the TSP solution
-     * @return The minimum distance of the TSP solution
+     * @param graph The graph representing the TSP problem.
+     * @param path The resulting path of the TSP solution.
+     * @return The minimum distance of the TSP solution.
      */
     static double tspBacktracking(const Graph& graph, std::vector<int>& path);
 
+    /**
+     * @brief Finds the Minimum Spanning Tree (MST) of a given graph using Prim's algorithm.
+     *
+     * @param graph The graph for which to find the MST.
+     * @return Adjacency list representing the MST of the graph.
+     */
+    std::vector<std::vector<Edge>> prim(Graph& graph);
+
+    /**
+     * @brief Computes a TSP solution using the triangular inequality heuristic.
+     *
+     * @param graph The graph representing the TSP problem.
+     * @param path The resulting path of the TSP solution.
+     * @return The total distance of the TSP solution.
+     */
+    double tspTriangular(Graph& graph, std::vector<int>& path);
+
+    /**
+     * @brief Computes the Haversine distance between two vertices.
+     *
+     * @param v1 The first vertex.
+     * @param v2 The second vertex.
+     * @return The distance between the two vertices.
+     */
+    double computeDistance(const Vertex& v1, const Vertex& v2);
+
+    /**
+     * @brief Computes the total cost of a given tour.
+     *
+     * @param path The tour represented as a vector of vertex IDs.
+     * @param graph The graph representing the TSP problem.
+     * @return The total cost of the tour.
+     */
+    double computePathCost(const std::vector<int>& path, const Graph& graph);
+
 private:
     /**
-     * @brief Recursive function for solving the TSP using backtracking algorithm.
+     * @brief Recursive function for solving the TSP using the backtracking algorithm.
      *
      * This function recursively explores all possible paths in the graph to find the optimal solution
      * for the Traveling Salesman Problem (TSP).
@@ -46,6 +85,26 @@ private:
      * @return True if there is a path to the root node, false otherwise.
      */
     static bool hasPathToRoot(const Graph& graph, unsigned int currentPos);
+
+    /**
+     * @brief Converts degrees to radians.
+     *
+     * This function converts an angle given in degrees to radians.
+     *
+     * @param coord The angle in degrees.
+     * @return The angle in radians.
+     */
+    double convertToRadians(double coord);
+
+    /**
+     * @brief Performs a preorder walk traversal starting from a given vertex using the MST edges.
+     *
+     * @param mst The minimum spanning tree represented as an adjacency list.
+     * @param currentVertex The current vertex being visited.
+     * @param visited Vector indicating which vertices have been visited.
+     * @param tour Vector containing the preorder walk tour.
+     */
+    void preorderWalkRec(const std::vector<std::vector<Edge>>& mst, int currentVertex, std::vector<bool>& visited, std::vector<int>& tour);
 
 };
 

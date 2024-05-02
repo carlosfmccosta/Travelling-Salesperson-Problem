@@ -8,6 +8,8 @@
 #include <fstream>
 #include <sstream>
 #include "MutablePriorityQueue.h"
+#include "Edge.h"
+
 /**
  * @class Vertex
  * @brief Represents a vertex in a graph.
@@ -21,6 +23,7 @@ protected:
     int queueIndex = 0; ///< Index of the vertex in the MutablePriorityQueue
     bool visited = false; ///< Bool that indicates whether a vertex has been visited or not
     double dist = 0.0; ///< The distance of a vertex
+    Edge* path = nullptr;
 
 public:
 

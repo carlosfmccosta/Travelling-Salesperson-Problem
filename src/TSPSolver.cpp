@@ -6,6 +6,8 @@
 #include <iostream>
 #include <climits>
 #include <chrono>
+#include <cmath>
+#include <functional>
 
 
 bool TSPSolver::hasPathToRoot(const Graph& graph, unsigned int currentPos) {
@@ -65,4 +67,133 @@ double TSPSolver::tspBacktracking(const Graph& graph, std::vector<int>& path) {
    // std::chrono::duration<double> backtracking_duration = end - start;
    // std::cout << " time " << backtracking_duration.count() << "\n";
     return minValue;
+}
+
+std::vector<std::vector<Edge>> TSPSolver::prim(Graph& g) {
+    MutablePriorityQueue<Vertex> q;
+    std::vector<std::vector<Edge>> mstEdges(g.vertices.size()); // Vector to store the adjacency list of the edges in the MST
+
+    // Initialize vertices
+    for (Vertex& v : g.vertices) {
+        v.visited = false;
+        v.dist = MAXFLOAT;
+        v.path = nullptr;
+    }
+    Vertex& r = g.vertices[0];
+    r.dist = 0;
+    r.visited = true;
+
+    // Insert all vertices into the priority queue
+    for (Vertex& v : g.vertices) {
+        q.insert(&v);
+    }
+
+    while (!q.empty()) {
+        Vertex* u = q.extractMin();
+        u->visited = true;
+
+        // Traverse adjacent edges
+        for (Edge& e : g.edges[u->getId()]) {
+            Vertex& v = g.vertices[e.getDestination()];
+
+            if (!v.visited && e.getDistance() < v.dist) {
+                v.path = &e; // Update the root of the vertex
+                v.dist = (e.getDistance()); // Update the distance
+                q.decreaseKey(&v); // Decrease the key in the priority queue
+            }
+        }
+    }
+
+    // Construct the MST vertices vector
+    for (Vertex& v : g.vertices) {
+        if (v.path) {
+            mstEdges[v.getId()].push_back(v.path->getReverseEdge());
+            mstEdges[v.path->origin].push_back(*v.path);
+        }
+    }
+
+    return mstEdges;
+}
+
+
+double TSPSolver::tspTriangular(Graph& g, std::vector<int>& path) {
+    const std::vector<std::vector<Edge>>& mst = prim(g);
+    std::vector<bool> visited(g.vertices.size(), false);
+    preorderWalkRec(mst, 0, visited, path);
+    double totalCost = computePathCost(path, g);
+    return totalCost;
+}
+
+void TSPSolver::preorderWalkRec(const std::vector<std::vector<Edge>>& mst, int currentVertex, std::vector<bool>& visited, std::vector<int>& tour) {
+    visited[currentVertex] = true;
+    tour.push_back(currentVertex);
+
+    // Sort unvisited nodes for the current vertex based on the MST edges
+    std::vector<Edge> sortedEdges = mst[currentVertex];
+    std::sort(sortedEdges.begin(), sortedEdges.end(), [](const Edge& e1, const Edge& e2) {
+        return e1.getDistance() < e2.getDistance();
+    });
+
+    // Visit adjacent vertices recursively
+    for (const Edge& edge : sortedEdges) {
+        int nextVertex = edge.getDestination();
+        if (!visited[nextVertex]) {
+            preorderWalkRec(mst, nextVertex, visited, tour);
+        }
+    }
+}
+
+
+double TSPSolver::computePathCost(const std::vector<int>& path, const Graph& graph) {
+    double totalCost = 0.0;
+
+    for (size_t i = 0; i < path.size() - 1; ++i) {
+        int currentVertex = path[i];
+        int nextVertex = path[i + 1];
+
+        bool foundEdge = false;
+        for (const Edge& edge : graph.edges[currentVertex]) {
+            if (edge.getDestination() == nextVertex) {
+                totalCost += edge.getDistance();
+                foundEdge = true;
+                break;
+            }
+        }
+
+        if (!foundEdge) {
+            double distance = computeDistance(graph.vertices.at(currentVertex), graph.vertices.at(nextVertex));
+            totalCost += distance;
+        }
+    }
+
+   
+    totalCost += computeDistance(graph.vertices.at(path.back()), graph.vertices.at(path.front()));
+
+    return totalCost;
+}
+
+double TSPSolver::convertToRadians(double coord) {
+    return coord * M_PI / 180.0;
+}
+double TSPSolver::computeDistance(const Vertex& v1, const Vertex& v2) {
+    double lat1 = v1.latitude;
+    double lon1 = v1.longitude;
+    double lat2 = v2.latitude;
+    double lon2 = v2.longitude;
+
+    double rad_lat1 = convertToRadians(lat1);
+    double rad_lon1 = convertToRadians(lon1);
+    double rad_lat2 = convertToRadians(lat2);
+    double rad_lon2 = convertToRadians(lon2);
+
+    double delta_lat = rad_lat2 - rad_lat1;
+    double delta_lon = rad_lon2 - rad_lon1;
+
+    double a = std::sin(delta_lat / 2) * std::sin(delta_lat / 2) +
+               std::cos(rad_lat1) * std::cos(rad_lat2) *
+               std::sin(delta_lon / 2) * std::sin(delta_lon / 2);
+    double c = 2 * std::atan2(std::sqrt(a), std::sqrt(1 - a));
+
+    double earth_radius = 6371000.0;
+    return earth_radius * c;
 }

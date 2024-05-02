@@ -16,20 +16,27 @@ void printPath(const std::vector<int>& path) {
 
 using namespace std;
 int main() {
-
-   // std::string edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_25.csv";
     std::string edgeFilePath = "../dataset/Toy_Graphs/stadiums.csv";
     Graph graph;
     DataManager dataManager;
     TSPSolver tspSolver;
-    auto start = std::chrono::high_resolution_clock::now();
+
+    // Populate the graph from the edge file
     dataManager.populateFromFiles(&graph, edgeFilePath);
+
+    // Solve TSP using the triangular inequality approximation
     std::vector<int> path;
-    double result = tspSolver.tspBacktracking(graph, path);
+    auto start = std::chrono::high_resolution_clock::now();
+    double result = tspSolver.tspTriangular(graph, path);
     auto end = std::chrono::high_resolution_clock::now();
-    std::chrono::duration<double> backtracking_duration = end - start;
-    std::cout << " time " << backtracking_duration.count() << "\n";
-    cout << "Result: " <<result << "\n";
+    std::chrono::duration<double> triangular_duration = end - start;
+
+    // Print results
+    std::cout << "Triangular TSP Result: " << result << std::endl;
+    std::cout << "Triangular TSP Path: ";
     printPath(path);
+    std::cout << "Time taken for Triangular TSP: " << triangular_duration.count() << " seconds" << std::endl;
+
     return 0;
 }
+
