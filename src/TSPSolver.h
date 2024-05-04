@@ -8,6 +8,9 @@
 
 #include <cmath>
 #include "Graph.h"
+#include <algorithm>
+#include <random>
+
 
 /**
  * @brief Class for solving the Traveling Salesperson Problem (TSP).
@@ -57,6 +60,9 @@ public:
      * @return The total cost of the tour.
      */
     double computePathCost(const std::vector<int>& path, const Graph& graph);
+    std::vector<std::vector<Edge>> findMWPM(Graph& graph, const std::vector<std::vector<Edge>>& );
+    double computePathCostEuler(const std::vector<int>& path,  std::vector<int>& result, const Graph& graph);
+    double tspChristofides(Graph& g, std::vector<int>& path);
 
 private:
     /**
@@ -105,6 +111,17 @@ private:
      * @param tour Vector containing the preorder walk tour.
      */
     void preorderWalkRec(const std::vector<std::vector<Edge>>& mst, int currentVertex, std::vector<bool>& visited, std::vector<int>& tour);
+
+    /**
+     * @brief Finds the Minimum Weight Perfect Matching (MWPM) among the odd-degree vertices of the given MST.
+     *
+     * @param mst The Minimum Spanning Tree (MST) represented as an adjacency list.
+     * @return The minimum weight perfect matching among the odd-degree vertices.
+     */
+
+
+    const Edge* findNearestOddNeighbor(const Graph& graph, const std::vector<int>* odd_vertices,  const int origin);
+
 
 };
 

@@ -43,7 +43,7 @@ void DataManager::populateFromEdgeFile(const std::string& filePath, Graph* graph
             return;
         }
         graph->addEdge(edge);
-        std::cout << "Added edge: " << edge.getOrigin() << " -> " << edge.getDestination() << " (Distance: " << edge.getDistance() << ")" << std::endl;
+        //std::cout << "Added edge: " << edge.getOrigin() << " -> " << edge.getDestination() << " (Distance: " << edge.getDistance() << ")" << std::endl;
     }
     // Read remaining lines
     while (std::getline(fin, line)) {
@@ -54,7 +54,7 @@ void DataManager::populateFromEdgeFile(const std::string& filePath, Graph* graph
             break;
         }
         graph->addEdge(edge);
-        std::cout << "Added edge: " << edge.getOrigin() << " -> " << edge.getDestination() << " (Distance: " << edge.getDistance() << ")" << std::endl;
+       // std::cout << "Added edge: " << edge.getOrigin() << " -> " << edge.getDestination() << " (Distance: " << edge.getDistance() << ")" << std::endl;
     }
 
     fin.close();
@@ -80,7 +80,7 @@ void DataManager::populateFromVertexFile(const std::string& filePath, Graph* gra
             return;
         }
         graph->addVertex(vertex);
-        std::cout << "Added vertex: " << vertex.getId() << " (Longitude: " << vertex.getLongitude() << ", Latitude: " << vertex.getLatitude() << ")" << std::endl;
+      //  std::cout << "Added vertex: " << vertex.getId() << " (Longitude: " << vertex.getLongitude() << ", Latitude: " << vertex.getLatitude() << ")" << std::endl;
     }
 
     // Read remaining lines
@@ -92,7 +92,7 @@ void DataManager::populateFromVertexFile(const std::string& filePath, Graph* gra
             break;
         }
         graph->addVertex(vertex);
-        std::cout << "Added vertex: " << vertex.getId() << " (Longitude: " << vertex.getLongitude() << ", Latitude: " << vertex.getLatitude() << ")" << std::endl;
+        //std::cout << "Added vertex: " << vertex.getId() << " (Longitude: " << vertex.getLongitude() << ", Latitude: " << vertex.getLatitude() << ")" << std::endl;
     }
 
     fin.close();

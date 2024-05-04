@@ -155,3 +155,67 @@ TEST(PrimAlgorithmTest, BasicTest) {
         }
     }
 }
+
+TEST(ComputeDistanceTest, DistanceCalculation) {
+    TSPSolver tspSolver;
+    Vertex v1(0, 0.0, 0.0);
+    Vertex v2(1, 1.0, 1.0);
+    double expectedDistance = 157250.0;
+    double computedDistance = tspSolver.computeDistance(v1, v2);
+    double tolerance = 1;
+    ASSERT_NEAR(computedDistance, expectedDistance, tolerance);
+}
+
+// Test case for computePathCost function
+TEST(ComputePathCostTest, CostCalculation) {
+    TSPSolver tspSolver;
+    Graph graph;
+
+    graph.addEdge(Edge(0, 1, 10));
+    graph.addEdge(Edge(1, 2, 20));
+    graph.addEdge(Edge(2, 3, 30));
+    graph.addEdge(Edge(3, 0, 40));
+
+    graph.addVertex(Vertex(0, 0, 0));
+    graph.addVertex(Vertex(1, 0, 0));
+    graph.addVertex(Vertex(2, 0, 0));
+    graph.addVertex(Vertex(3, 0, 0));
+
+    std::vector<int> path = {0, 1, 2, 3, 0};
+
+    double expectedCost = 100.0;
+
+    double computedCost = tspSolver.computePathCost(path, graph);
+
+    EXPECT_DOUBLE_EQ(computedCost, expectedCost);
+}
+
+// Test case for computePathCost function that needs computing Haversine for one edge
+TEST(ComputePathCostTest, CostCalculationUsingHaversine) {
+    TSPSolver tspSolver;
+    Graph graph;
+
+    graph.addEdge(Edge(0, 1, 10));
+    graph.addEdge(Edge(1, 2, 20));
+    graph.addEdge(Edge(2, 3, 30));
+
+    Vertex v0 = Vertex(0, 0, 0);
+    Vertex v1 = Vertex(1, 0, 0);
+    Vertex v2 = Vertex(2, 0, 0);
+    Vertex v3 = Vertex(3, 2, 2);
+
+    graph.addVertex(v0);
+    graph.addVertex(v1);
+    graph.addVertex(v2);
+    graph.addVertex(v3);
+
+    std::vector<int> path = {0, 1, 2, 3, 0};
+
+    double expectedCost = 60 + tspSolver.computeDistance(v0, v3);
+
+    double computedCost = tspSolver.computePathCost(path, graph);
+
+    EXPECT_DOUBLE_EQ(computedCost, expectedCost);
+}
+
+

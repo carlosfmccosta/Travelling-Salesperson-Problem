@@ -5,11 +5,8 @@
 #include "TSPSolver.h"
 #include <iostream>
 #include <climits>
-#include <chrono>
 #include <cmath>
-#include <functional>
-
-
+#include <stack>
 bool TSPSolver::hasPathToRoot(const Graph& graph, unsigned int currentPos) {
     for(size_t i = 0; i < graph.getEdges()->at(currentPos).size(); i++){
         Edge dest = graph.getEdges()->at(currentPos)[i];
@@ -68,11 +65,10 @@ double TSPSolver::tspBacktracking(const Graph& graph, std::vector<int>& path) {
    // std::cout << " time " << backtracking_duration.count() << "\n";
     return minValue;
 }
-
+//int i = 0;
 std::vector<std::vector<Edge>> TSPSolver::prim(Graph& g) {
     MutablePriorityQueue<Vertex> q;
     std::vector<std::vector<Edge>> mstEdges(g.vertices.size()); // Vector to store the adjacency list of the edges in the MST
-
     // Initialize vertices
     for (Vertex& v : g.vertices) {
         v.visited = false;
@@ -91,7 +87,7 @@ std::vector<std::vector<Edge>> TSPSolver::prim(Graph& g) {
     while (!q.empty()) {
         Vertex* u = q.extractMin();
         u->visited = true;
-
+        //std::cout << i++ << " vertex id : " << u->getId() << "\n";
         // Traverse adjacent edges
         for (Edge& e : g.edges[u->getId()]) {
             Vertex& v = g.vertices[e.getDestination()];
@@ -147,9 +143,11 @@ void TSPSolver::preorderWalkRec(const std::vector<std::vector<Edge>>& mst, int c
 double TSPSolver::computePathCost(const std::vector<int>& path, const Graph& graph) {
     double totalCost = 0.0;
 
-    for (size_t i = 0; i < path.size() - 1; ++i) {
+    for (size_t i = 0; i < path.size(); ++i) {
         int currentVertex = path[i];
-        int nextVertex = path[i + 1];
+        int nextVertex;
+        if(i == path.size() - 1) nextVertex = path[0];
+        else nextVertex = path[i + 1];
 
         bool foundEdge = false;
         for (const Edge& edge : graph.edges[currentVertex]) {
@@ -166,8 +164,6 @@ double TSPSolver::computePathCost(const std::vector<int>& path, const Graph& gra
         }
     }
 
-   
-    totalCost += computeDistance(graph.vertices.at(path.back()), graph.vertices.at(path.front()));
 
     return totalCost;
 }
@@ -196,4 +192,143 @@ double TSPSolver::computeDistance(const Vertex& v1, const Vertex& v2) {
 
     double earth_radius = 6371000.0;
     return earth_radius * c;
+}
+
+const Edge* TSPSolver::findNearestOddNeighbor(const Graph& graph, const std::vector<int>* odd_vertices,  const int origin){
+    double min_distance = INT_MAX;
+    const Edge* min_edge = nullptr;
+    for(auto& edge : graph.edges[origin]){
+        int target = edge.getDestination();
+        auto it = std::find(odd_vertices->begin(), odd_vertices->end(), target);
+        if((!graph.vertices[target].visited) && (it != odd_vertices->end())){
+            if(edge.distance < min_distance){
+                min_distance = edge.distance;
+                min_edge = &edge;
+            }
+        }
+    }
+    return min_edge;
+}
+
+std::vector<std::vector<Edge>> TSPSolver::findMWPM(Graph& graph, const std::vector<std::vector<Edge>>& mst){
+    std::vector<int> odd_vertices;
+    for(auto vertex_adj : mst){
+        if(vertex_adj.size() % 2 != 0){
+            int vertex_id = vertex_adj[0].origin;
+            odd_vertices.push_back(vertex_id);
+            graph.vertices[vertex_id].visited = false;
+        }
+    }
+    std::vector<std::vector<Edge>> mwpm(graph.vertices.size());
+    for(auto vertex: odd_vertices){
+        if(!graph.vertices[vertex].visited){
+            const Edge* nearest_neighbor = findNearestOddNeighbor(graph, &odd_vertices, vertex);
+            if(nearest_neighbor != nullptr){
+                mwpm[vertex].push_back(*nearest_neighbor);
+                mwpm[nearest_neighbor->getDestination()].push_back(nearest_neighbor->getReverseEdge());
+                graph.vertices[vertex].visited = true;
+                graph.vertices[nearest_neighbor->getDestination()].visited = true;
+            }
+        }
+    }/*
+    for(int i = 0; i < mwpm.size(); i++){
+        std::cout << "Vertex " << i << "  ";
+        for(int j = 0; j < mwpm[i].size(); j++){
+            std::cout << "connected to " << mwpm[i][j].getDestination() << " ";
+        }
+        std::cout << "\n";
+    }*/
+    return mwpm;
+}
+
+void findEulerianTour(std::vector<std::vector<Edge>>& eulerian_graph, std::vector<int>& path) {
+    std::stack<int> stack;
+    stack.push(0);
+
+    while (!stack.empty()) {
+        int current_vertex = stack.top();
+        if (!eulerian_graph[current_vertex].empty()) {
+            int next_vertex = eulerian_graph[current_vertex].back().getDestination();
+            stack.push(next_vertex);
+            auto edge_to_remove = std::find_if(eulerian_graph[next_vertex].begin(), eulerian_graph[next_vertex].end(), [&](const Edge& edge) {
+                return edge.getDestination() == current_vertex;
+            });
+
+            if (edge_to_remove != eulerian_graph[next_vertex].end()) {
+                eulerian_graph[next_vertex].erase(edge_to_remove);
+            }
+            eulerian_graph[current_vertex].pop_back();
+        } else {
+            path.push_back(current_vertex);
+            stack.pop();
+        }
+    }
+    std::reverse(path.begin(), path.end());
+}
+
+double TSPSolver::tspChristofides(Graph& g, std::vector<int>& path) {
+    std::vector<std::vector<Edge>> mst = prim(g);
+    std::vector<int> result;
+    const std::vector<std::vector<Edge>>& mwpm = findMWPM(g, mst);
+
+    for(int i = 0; i < g.vertices.size(); i++){
+        if(mwpm[i].size() > 0)
+        mst[i].push_back(mwpm[i][0]);
+    }
+/*
+    for(int i = 0; i < mst.size(); i++){
+        std::cout << "Vertex " << i << "  ";
+        for(int j = 0; j < mst[i].size(); j++){
+            std::cout << "connected to " << mst[i][j].getDestination() << " ";
+        }
+        std::cout << "\n";
+    }*/
+    findEulerianTour(mst, result);
+    double totalCost = computePathCostEuler(result, path, g);
+    return totalCost;
+}
+
+
+double TSPSolver::computePathCostEuler(const std::vector<int>& path,  std::vector<int>& result, const Graph& graph) {
+    double totalCost = 0.0;
+    std::vector<bool> visited(graph.vertices.size(), false);
+    visited[0] = true;
+    result.push_back(0);
+    for (size_t i = 0; i < path.size() - 1; ++i) {
+        int currentVertex = path[i];
+        int nextVertex = path[i + 1];
+        if(!visited[nextVertex]) {
+            result.push_back(nextVertex);
+            visited[nextVertex] = true;
+            bool foundEdge = false;
+            for (const Edge &edge: graph.edges[currentVertex]) {
+                if (edge.getDestination() == nextVertex) {
+                    totalCost += edge.getDistance();
+                    foundEdge = true;
+                    break;
+                }
+            }
+
+            if (!foundEdge) {
+                double distance = computeDistance(graph.vertices.at(currentVertex), graph.vertices.at(nextVertex));
+                totalCost += distance;
+            }
+        }
+    }
+
+    bool foundEdge = false;
+
+    for (const Edge &edge: graph.edges[result.back()]) {
+        if (edge.getDestination() == result.front()) {
+            totalCost += edge.getDistance();
+            foundEdge = true;
+            break;
+        }
+    }
+
+    if (!foundEdge) {
+        double distance = computeDistance(graph.vertices.at(result.back()), graph.vertices.at(result.front()));
+        totalCost += distance;
+    }
+    return totalCost;
 }
