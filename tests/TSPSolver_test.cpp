@@ -1,7 +1,18 @@
 #include <gtest/gtest.h>
 #include "TSPSolver.h"
 #include <iostream>
-TEST(TP7_Ex8, testTSP_4x4_symmetric) {
+
+class TSPSolverTestClass : public ::testing::Test {
+protected:
+    TSPSolver tspSolver;
+    void SetUp() override {
+    }
+
+    void TearDown() override {
+    }
+};
+
+TEST_F(TSPSolverTestClass, testTSP_4x4_symmetric) {
     const unsigned int n = 4;
     const unsigned int dists[n][n] = {{0, 10, 15, 20}, {10, 0, 35, 25}, {15, 35, 0, 30}, {20, 25, 30, 0}};
 
@@ -18,18 +29,6 @@ TEST(TP7_Ex8, testTSP_4x4_symmetric) {
             }
         }
     }
-    /*
-    for(auto x : graph.getVertices()){
-        std::cout << "Vertex " << x.getId() << "\n";
-    }*/
-
-    /*for(auto i : graph.getEdges()){
-        std::cout <<"Edges for vertex " << i.begin()->getOrigin() << ":\n";
-        for(auto j : i){
-            std::cout <<"Edge to " << j.getDestination() << "\n";
-        }
-        std::cout << "\n\n";
-    }*/
 
     EXPECT_EQ(TSPSolver::tspBacktracking(graph, path), 80);
     EXPECT_EQ(path[0], 0);
@@ -38,12 +37,10 @@ TEST(TP7_Ex8, testTSP_4x4_symmetric) {
     EXPECT_EQ(path[3], 2);
 }
 
-
-TEST(TP7_Ex8, testTSP_5x5_symmetric) {
+TEST_F(TSPSolverTestClass, testTSP_5x5_symmetric) {
     const unsigned int n = 5;
     const unsigned int dists[n][n] = {{0,12,10,19,8},{12,0,3,7,2},{10,3,0,6,20},{19,7,6,0,4},{8,2,20,4,0}};
 
-    // Convert 2D array to double pointer
     auto **ptr = new const unsigned int*[n];
     for (unsigned int i = 0; i < n; i++)
         ptr[i] = dists[i];
@@ -66,7 +63,7 @@ TEST(TP7_Ex8, testTSP_5x5_symmetric) {
     EXPECT_EQ(path[4], 4);
 }
 
-TEST(TSPSolverTest, TspBacktrackingTest) {
+TEST_F(TSPSolverTestClass, TspBacktrackingTest) {
     Graph graph;
 
     graph.addEdge(Edge(0, 1, 10));
@@ -88,7 +85,7 @@ TEST(TSPSolverTest, TspBacktrackingTest) {
     EXPECT_EQ(path[2], 2);
 }
 
-TEST(TSPSolverTest, TspBacktrackingTest2) {
+TEST_F(TSPSolverTestClass, TspBacktrackingTest2) {
     Graph graph;
 
     graph.addEdge(Edge(0, 1, 2));
@@ -124,8 +121,7 @@ TEST(TSPSolverTest, TspBacktrackingTest2) {
     EXPECT_EQ(path[3], 2);
     EXPECT_EQ(path[4], 4);
 }
-
-TEST(PrimAlgorithmTest, BasicTest) {
+TEST_F(TSPSolverTestClass, BasicTest) {
     Graph graph;
 
     graph.addVertex(Vertex(0, 0.0, 0.0));
@@ -136,8 +132,6 @@ TEST(PrimAlgorithmTest, BasicTest) {
     graph.addEdge(Edge(0, 1, 10.0)); // Edge from vertex 0 to vertex 1 with distance 10.0
     graph.addEdge(Edge(1, 2, 15.0)); // Edge from vertex 1 to vertex 2 with distance 15.0
     graph.addEdge(Edge(2, 3, 20.0)); // Edge from vertex 2 to vertex 3 with distance 20.0
-
-    TSPSolver tspSolver;
 
     std::vector<std::vector<Edge>> mstEdges = tspSolver.prim(graph);
 
@@ -156,7 +150,7 @@ TEST(PrimAlgorithmTest, BasicTest) {
     }
 }
 
-TEST(ComputeDistanceTest, DistanceCalculation) {
+TEST_F(TSPSolverTestClass, DistanceCalculation) {
     TSPSolver tspSolver;
     Vertex v1(0, 0.0, 0.0);
     Vertex v2(1, 1.0, 1.0);
@@ -167,8 +161,7 @@ TEST(ComputeDistanceTest, DistanceCalculation) {
 }
 
 // Test case for computePathCost function
-TEST(ComputePathCostTest, CostCalculation) {
-    TSPSolver tspSolver;
+TEST_F(TSPSolverTestClass, CostCalculation) {
     Graph graph;
 
     graph.addEdge(Edge(0, 1, 10));
@@ -191,8 +184,7 @@ TEST(ComputePathCostTest, CostCalculation) {
 }
 
 // Test case for computePathCost function that needs computing Haversine for one edge
-TEST(ComputePathCostTest, CostCalculationUsingHaversine) {
-    TSPSolver tspSolver;
+TEST_F(TSPSolverTestClass, CostCalculationUsingHaversine) {
     Graph graph;
 
     graph.addEdge(Edge(0, 1, 10));
@@ -219,3 +211,44 @@ TEST(ComputePathCostTest, CostCalculationUsingHaversine) {
 }
 
 
+TEST_F(TSPSolverTestClass, findMWPMTest) {
+    Graph graph;
+
+    graph.addVertex(Vertex(0, 0.0, 0.0));
+    graph.addVertex(Vertex(1, 0.0, 0.0));
+    graph.addVertex(Vertex(2, 0.0, 0.0));
+    graph.addVertex(Vertex(3, 0.0, 0.0));
+
+    Edge a(0, 1, 2.0);
+    Edge b(0, 2, 3.0);
+    Edge c(0, 3, 4.0);
+    Edge d(2, 3, 3.0);
+    Edge e(1, 2, 1.0);
+    graph.addEdge(a);
+    graph.addEdge(b);
+    graph.addEdge(c);
+    graph.addEdge(d);
+    graph.addEdge(e);
+
+    std::vector<std::vector<Edge>> mst(4);
+    mst[0].push_back(a);
+    mst[1].push_back(a.getReverseEdge());
+    mst[1].push_back(e);
+    mst[2].push_back(e.getReverseEdge());
+    mst[2].push_back(d);
+    mst[3].push_back(d.getReverseEdge());
+
+    std::vector<std::vector<Edge>> mwpm = tspSolver.findMWPM(graph, mst);
+
+    ASSERT_EQ(mwpm[0].size(), 1);
+    ASSERT_EQ(mwpm[0][0].destination, 3);
+    ASSERT_EQ(mwpm[0][0].distance, 4);
+
+    ASSERT_EQ(mwpm[1].size(), 0);
+
+    ASSERT_EQ(mwpm[2].size(), 0);
+
+    ASSERT_EQ(mwpm[3].size(), 1);
+    ASSERT_EQ(mwpm[3][0].destination, 0);
+    ASSERT_EQ(mwpm[3][0].distance, 4);
+}

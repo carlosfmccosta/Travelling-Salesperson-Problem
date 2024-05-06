@@ -60,8 +60,31 @@ public:
      * @return The total cost of the tour.
      */
     double computePathCost(const std::vector<int>& path, const Graph& graph);
-    std::vector<std::vector<Edge>> findMWPM(Graph& graph, const std::vector<std::vector<Edge>>& );
-    double computePathCostEuler(const std::vector<int>& path,  std::vector<int>& result, const Graph& graph);
+
+    /**
+    * @brief Finds the Minimum Weight Perfect Matching (MWPM) among the odd-degree vertices of the given MST.
+    *
+    * This function finds the Minimum Weight Perfect Matching (MWPM) among the odd-degree vertices of the given Minimum
+    * Spanning Tree (MST). The MWPM is calculated using the blossom algorithm.
+    *
+    * @param graph The graph representing the TSP problem.
+    * @param mst The Minimum Spanning Tree (MST) represented as an adjacency list.
+    * @return The minimum weight perfect matching among the odd-degree vertices.
+    */
+    std::vector<std::vector<Edge>> findMWPM(Graph& graph, const std::vector<std::vector<Edge>>& mst);
+
+
+    /**
+     * @brief Solves the Traveling Salesman Problem (TSP) using the Christofides algorithm.
+     *
+     * This function solves the Traveling Salesman Problem (TSP) using the Christofides algorithm. It calculates an
+     * approximate solution to the TSP by constructing a Minimum Spanning Tree (MST), finding a minimum weight perfect
+     * matching among the odd-degree vertices, and then generating an Eulerian tour with shortcuts.
+     *
+     * @param g The graph representing the TSP problem.
+     * @param path The computed TSP tour path.
+     * @return The total cost of the TSP tour.
+     */
     double tspChristofides(Graph& g, std::vector<int>& path);
 
 private:
@@ -121,6 +144,19 @@ private:
 
 
     const Edge* findNearestOddNeighbor(const Graph& graph, const std::vector<int>* odd_vertices,  const int origin);
+
+    /**
+    * @brief Computes the total cost of a given tour, skipping already visited edges.
+    *
+    * This function computes the total cost of a given tour represented by a sequence of vertices. It calculates the
+    * distance traveled along the tour path, skipping edges that have already been visited.
+    *
+    * @param path The tour path represented as a sequence of vertex IDs.
+    * @param path_final The final tour path after skipping already visited edges.
+    * @param graph The graph representing the TSP problem.
+    * @return The total cost of the tour path.
+    */
+    double computePathCostEuler(const std::vector<int>& path, std::vector<int>& path_final, const Graph& graph);
 
 
 };

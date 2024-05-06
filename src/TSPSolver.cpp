@@ -194,7 +194,7 @@ double TSPSolver::computeDistance(const Vertex& v1, const Vertex& v2) {
     return earth_radius * c;
 }
 
-const Edge* TSPSolver::findNearestOddNeighbor(const Graph& graph, const std::vector<int>* odd_vertices,  const int origin){
+const Edge* TSPSolver::findNearestOddNeighbor(const Graph& graph, const std::vector<int>* odd_vertices, int origin){
     double min_distance = INT_MAX;
     const Edge* min_edge = nullptr;
     for(auto& edge : graph.edges[origin]){
@@ -289,16 +289,16 @@ double TSPSolver::tspChristofides(Graph& g, std::vector<int>& path) {
 }
 
 
-double TSPSolver::computePathCostEuler(const std::vector<int>& path,  std::vector<int>& result, const Graph& graph) {
+double TSPSolver::computePathCostEuler(const std::vector<int>& path, std::vector<int>& path_final, const Graph& graph) {
     double totalCost = 0.0;
     std::vector<bool> visited(graph.vertices.size(), false);
     visited[0] = true;
-    result.push_back(0);
+    path_final.push_back(0);
     for (size_t i = 0; i < path.size() - 1; ++i) {
         int currentVertex = path[i];
         int nextVertex = path[i + 1];
         if(!visited[nextVertex]) {
-            result.push_back(nextVertex);
+            path_final.push_back(nextVertex);
             visited[nextVertex] = true;
             bool foundEdge = false;
             for (const Edge &edge: graph.edges[currentVertex]) {
@@ -318,8 +318,8 @@ double TSPSolver::computePathCostEuler(const std::vector<int>& path,  std::vecto
 
     bool foundEdge = false;
 
-    for (const Edge &edge: graph.edges[result.back()]) {
-        if (edge.getDestination() == result.front()) {
+    for (const Edge &edge: graph.edges[path_final.back()]) {
+        if (edge.getDestination() == path_final.front()) {
             totalCost += edge.getDistance();
             foundEdge = true;
             break;
@@ -327,7 +327,7 @@ double TSPSolver::computePathCostEuler(const std::vector<int>& path,  std::vecto
     }
 
     if (!foundEdge) {
-        double distance = computeDistance(graph.vertices.at(result.back()), graph.vertices.at(result.front()));
+        double distance = computeDistance(graph.vertices.at(path_final.back()), graph.vertices.at(path_final.front()));
         totalCost += distance;
     }
     return totalCost;

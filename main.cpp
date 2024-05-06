@@ -23,10 +23,8 @@ int main() {
     DataManager dataManager;
     TSPSolver tspSolver;
 
-    // Populate the graph from the edge file
     dataManager.populateFromFiles(&graph, edgeFilePath);
 
-    // Solve TSP using the triangular inequality approximation
     std::vector<int> path;
     auto start = std::chrono::high_resolution_clock::now();
     auto result = tspSolver.tspChristofides(graph, path);
