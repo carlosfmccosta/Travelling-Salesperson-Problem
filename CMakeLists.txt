@@ -17,6 +17,8 @@ add_executable(DA2324_PRJ2_G106 main.cpp
         src/Graph.cpp
         src/DataManager.cpp
         src/TSPSolver.cpp
+        src/Menu.cpp
+        src/Menu.h
 )
 
 add_executable(GraphTest tests/Graph_test.cpp

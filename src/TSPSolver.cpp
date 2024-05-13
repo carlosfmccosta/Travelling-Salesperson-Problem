@@ -7,6 +7,8 @@
 #include <climits>
 #include <cmath>
 #include <stack>
+#include <cfloat>
+
 bool TSPSolver::hasPathToRoot(const Graph& graph, unsigned int currentPos) {
     for(size_t i = 0; i < graph.getEdges()->at(currentPos).size(); i++){
         Edge dest = graph.getEdges()->at(currentPos)[i];
@@ -72,7 +74,7 @@ std::vector<std::vector<Edge>> TSPSolver::prim(Graph& g) {
     // Initialize vertices
     for (Vertex& v : g.vertices) {
         v.visited = false;
-        v.dist = MAXFLOAT;
+        v.dist = FLT_MAX;
         v.path = nullptr;
     }
     Vertex& r = g.vertices[0];

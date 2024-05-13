@@ -4,8 +4,9 @@
 #include "src/DataManager.h"
 #include "src/Graph.h"
 #include "TSPSolver.h"
+#include "Menu.h"
 #include <chrono>
-
+/*
 void printPath(const std::vector<int>& path) {
     std::cout << "Path: ";
     for(const auto& vertex : path) {
@@ -13,9 +14,11 @@ void printPath(const std::vector<int>& path) {
     }
     std::cout << std::endl;
 }
+ */
 
 using namespace std;
 int main() {
+    /*
     std::string edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_50.csv";
   //  std::string vertexFilePath = "../dataset/Real_World_Graphs/graph3/nodes.csv";
 
@@ -37,5 +40,8 @@ int main() {
     printPath(path);
     std::cout << "\n path size" << path.size() << "\n";
     std::cout << "Time taken for Triangular TSP: " << triangular_duration.count() << " seconds" << std::endl;
+    return 0;
+     */
+    Menu a;
     return 0;
 }
