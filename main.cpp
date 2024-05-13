@@ -11,7 +11,7 @@
 int main() {
     // Initialize the log stream
 
-
+    /*
     std::string edgeFilePath = "../dataset/Real_World_Graphs/graph1/edges.csv";
     std::string vertexFilePath = "../dataset/Real_World_Graphs/graph1/nodes.csv";
 
@@ -26,6 +26,7 @@ int main() {
     auto result = tspSolver.tspChristofides(graph, path);
     auto end = std::chrono::high_resolution_clock::now();
     std::chrono::duration<double> triangular_duration = end - start;
+     */
 
 
     Menu menu;

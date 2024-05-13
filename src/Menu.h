@@ -32,9 +32,11 @@ private:
     std::string input;
     TSPSolver tspSolver;
     Graph g;
+    void printPath(const std::vector<int>& path, LogStream& log);
     void mainMenu();
     void endMessage();
     void solverMenu(int choosenDB);
+    bool isDigit(const std::string& s);
 };
 
 #endif //DA2324_PRJ2_G106_MENU_H

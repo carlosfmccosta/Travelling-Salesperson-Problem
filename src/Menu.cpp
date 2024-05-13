@@ -2,6 +2,7 @@
 // Created by Utilizador on 06/05/2024.
 //
 #include <iostream>
+#include <cctype>
 #include <chrono>
 #include <fstream>
 #include "Menu.h"
@@ -11,20 +12,29 @@ using namespace std;
 
 
 // Function to print the path to both terminal and file
-void printPath(const std::vector<int>& path, LogStream& log) {
+void Menu::printPath(const std::vector<int>& path, LogStream& log) {
     log << "Path: ";
     for(const auto& vertex : path) {
         log << vertex << " ";
     }
     log << "\n";
 }
+bool Menu::isDigit(const std::string& str) {
+    for (char c : str) {
+        if (!std::isdigit(c)) {
+            return false;
+        }
+    }
+    return true;
+}
 
 Menu::Menu() : g(), tspSolver(), command("0"){
     init();
 }
+
 void Menu::init() {
     bool end = false;
-    //while (!end) {
+    while (!end) {
         switch (stoi(command)) {
             case 0:
                 mainMenu();
@@ -34,7 +44,7 @@ void Menu::init() {
                 endMessage();
                 break;
         }
-  //  }
+    }
 }
 
 void Menu::mainMenu() {
@@ -58,7 +68,19 @@ void Menu::mainMenu() {
         bool invalid;
         g=Graph();
         DataManager dataManager;
-        if(input >= "1" && input <= "4"){
+        if(!isDigit(input)){
+            cout << "Error: Choose an option between 1 and 4;\n"
+                    "-------------------------------------------------------------------------------------------------------\n"
+                    "1: Toy Graph;\n"
+                    "2: Extra Medium-Size Graph;\n"
+                    "3: Real-World Graph;\n"
+                    "4: Exit;\n"
+                    "-------------------------------------------------------------------------------------------------------\n";
+            cin >> input;
+            continue;
+        }
+
+        if(stoi(input) >= 1 && stoi(input) <= 4){
             switch(stoi(input)) {
                 case 4:
                     command = "1";
@@ -82,7 +104,12 @@ void Menu::mainMenu() {
                           "12-edges_900;\n";
                     cin >> input;
                     while(true){
-                        if (input >= "1" && input <= "12")break;
+                        if(!isDigit(input)){
+                            cout << "Error: Choose an option between 1 and 12;\n";
+                            cin >> input;
+                            continue;
+                        }
+                        if ((stoi(input) >= 1 && stoi(input) <= 12))break;
                         cout << "Error: Choose an option between 1 and 12;\n";
                         cin >> input;
                     }
@@ -142,8 +169,14 @@ void Menu::mainMenu() {
                             "1-Yes\n"
                             "2-No\n";
                     cin >> input;
+
                     while(true){
-                        if (input >= "1" && input <= "2")break;
+                        if(!isDigit(input)){
+                            cout << "Error: Choose an option between 1 and 2;\n";
+                            cin >> input;
+                            continue;
+                        }
+                        if (stoi(input) >= 1 && stoi(input) <= 2)break;
                         cout << "Error: Choose an option between 1 and 2;\n";
                         cin >> input;
                     }
@@ -162,7 +195,12 @@ void Menu::mainMenu() {
                           "3-graph3;\n";
                     cin >> input;
                     while(true){
-                        if (input >= "1" && input <= "3")break;
+                        if(!isDigit(input)){
+                            cout << "Error: Choose an option between 1 and 3;\n";
+                            cin >> input;
+                            continue;
+                        }
+                        if (stoi(input) >= 1 && stoi(input) <= 3)break;
                         cout << "Error: Choose an option between 1 and 3;\n";
                         cin >> input;
                     }
@@ -173,7 +211,12 @@ void Menu::mainMenu() {
                                 "2-No\n";
                         cin >> input;
                         while(true){
-                            if (input >= "1" && input <= "2")break;
+                            if(!isDigit(input)){
+                                cout << "Error: Choose an option between 1 and 2;\n";
+                                cin >> input;
+                                continue;
+                            }
+                            if (stoi(input) >= 1 && stoi(input) <= 2)break;
                             cout << "Error: Choose an option between 1 and 2;\n";
                             cin >> input;
                         }
@@ -188,7 +231,12 @@ void Menu::mainMenu() {
                                 "2-No\n";
                         cin >> input;
                         while(true){
-                            if (input >= "1" && input <= "2")break;
+                            if(!isDigit(input)){
+                                cout << "Error: Choose an option between 1 and 2;\n";
+                                cin >> input;
+                                continue;
+                            }
+                            if (stoi(input) >= 1 && stoi(input) <= 2)break;
                             cout << "Error: Choose an option between 1 and 2;\n";
                             cin >> input;
                         }
@@ -203,7 +251,12 @@ void Menu::mainMenu() {
                                 "2-No\n";
                         cin >> input;
                         while(true){
-                            if (input >= "1" && input <= "2")break;
+                            if(!isDigit(input)){
+                                cout << "Error: Choose an option between 1 and 2;\n";
+                                cin >> input;
+                                continue;
+                            }
+                            if (stoi(input) >= 1 && stoi(input) <= 2)break;
                             cout << "Error: Choose an option between 1 and 2;\n";
                             cin >> input;
                         }
@@ -223,7 +276,12 @@ void Menu::mainMenu() {
                           "3-tourism;\n";
                     cin >> input;
                     while(true){
-                        if (input >= "1" && input <= "3")break;
+                        if(!isDigit(input)){
+                            cout << "Error: Choose an option between 1 and 3;\n";
+                            cin >> input;
+                            continue;
+                        }
+                        if (stoi(input) >= 1 && stoi(input) <= 3)break;
                         cout << "Error: Choose an option between 1 and 3;\n";
                         cin >> input;
                     }
@@ -261,24 +319,50 @@ void Menu::mainMenu() {
 }
 
 void Menu::solverMenu(int choosenDB){
+    string aux;
     bool invalid;
-    if(choosenDB==2||choosenDB==3){
+    string startVert="0";
+    if(choosenDB==2||choosenDB==3) {
         while (true) {
             lo() << "\n";
-            cout << "\n-------------------------------------------------------------------------------------------------------\n"
-                    "Select the way you want to solve the travelling salesman problem:\n"
-                    "1-Using triangular approximation;\n"
-                    "2-Using Christofides\n"
-                    "3-Using method 4\n"
-                    "4-Return to Main Menu\n"
-                    "-------------------------------------------------------------------------------------------------------\n";
+            cout
+                    << "\n-------------------------------------------------------------------------------------------------------\n"
+                       "Select the way you want to solve the travelling salesman problem:\n"
+                       "1-Using triangular approximation;\n"
+                       "2-Using Christofides\n"
+                       "3-Using method 4\n"
+                       "4-Return to Main Menu\n"
+                       "-------------------------------------------------------------------------------------------------------\n";
+
             cin >> input;
+            if (input == "4") {
+                return;
+            }
+            cout << "Do you want to specify the starting node?\n"
+                    "1-Yes\n"
+                    "2-No\n";
+            cin >> aux;
+            while (true) {
+                if (!isDigit(aux)) {
+                    cout << "Error: Choose an option between 1 and 2;\n";
+                    cin >> aux;
+                    continue;
+                }
+                if (stoi(aux) >= 1 && stoi(aux) <= 2)break;
+                cout << "Error: Choose an option between 1 and 2;\n";
+                cin >> aux;
+            }
+            if (aux == "1") {
+                cout<<"From which node would you like to start?\n"
+                      "Please enter the node id\n";
+                cin >> startVert;
+            }
             vector<int> path;
             while(true) {
                 if (input == "1") {
                     invalid = false;
                     auto start = std::chrono::high_resolution_clock::now();
-                    auto result = tspSolver.tspTriangular(g, path);
+                    auto result = tspSolver.tspTriangular(g, path,startVert);
                     auto end = std::chrono::high_resolution_clock::now();
                     std::chrono::duration<double> triangular_duration = end - start;
                     lo() << "Triangular TSP Result: " << result << "\n";
@@ -289,7 +373,7 @@ void Menu::solverMenu(int choosenDB){
                 } else if (input == "2") {
                     invalid = false;
                     auto start = std::chrono::high_resolution_clock::now();
-                    auto result = tspSolver.tspChristofides(g, path);
+                    auto result = tspSolver.tspChristofides(g, path,startVert);
                     auto end = std::chrono::high_resolution_clock::now();
                     std::chrono::duration<double> christofides_duration = end - start;
                     lo() << "Christofides TSP Result: " << result << "\n";
@@ -300,18 +384,15 @@ void Menu::solverMenu(int choosenDB){
                 } else if (input == "3") {
                     invalid = false;
                     //forma4
-                } else if (input == "4") {
-                    return;
-                } else {
+                }  else {
                     invalid = true;
-                    cout << "Error: Choose an option between 1 and 3;\n"
+                    cout << "Error: Choose an option between 1 and 4;\n"
                             "-------------------------------------------------------------------------------------------------------\n"
                             "Select the way you want to solve the problem:\n"
-                            "1-Using backtracking;\n"
-                            "2-Using triangular approximation;\n"
-                            "3-Using method 3\n"
-                            "4-Using method 4\n"
-                            "5-Return to Main Menu\n"
+                            "1-Using triangular approximation;\n"
+                            "2-Using christofides\n"
+                            "3-Using method 4\n"
+                            "4-Return to Main Menu\n"
                             "-------------------------------------------------------------------------------------------------------\n";
                     cin >> input;
                 }
@@ -334,12 +415,34 @@ void Menu::solverMenu(int choosenDB){
                        "5-Return to Main Menu\n"
                        "-------------------------------------------------------------------------------------------------------\n";
             cin >> input;
+            if (input == "5") {
+                return;
+            }
+            cout << "Do you want to specify the starting node?\n"
+                    "1-Yes\n"
+                    "2-No\n";
+            cin >> aux;
+            while (true) {
+                if (!isDigit(aux)) {
+                    cout << "Error: Choose an option between 1 and 2;\n";
+                    cin >> aux;
+                    continue;
+                }
+                if (stoi(aux) >= 1 && stoi(aux) <= 2)break;
+                cout << "Error: Choose an option between 1 and 2;\n";
+                cin >> aux;
+            }
+            if (aux == "1") {
+                cout<<"From which node would you like to start?\n"
+                      "Please enter the node id\n";
+                cin >> startVert;
+            }
             vector<int> path;
             while (true) {
                 if (input == "1") {
                     invalid = false;
                     auto start = std::chrono::high_resolution_clock::now();
-                    auto result = tspSolver.tspBacktracking(g, path);
+                    auto result = tspSolver.tspBacktracking(g, path,startVert);
                     auto end = std::chrono::high_resolution_clock::now();
                     std::chrono::duration<double> backtracking_duration = end - start;
                     lo() << "Backtracking TSP Result: " << result << "\n";
@@ -351,7 +454,7 @@ void Menu::solverMenu(int choosenDB){
                 } else if (input == "2") {
                     invalid = false;
                     auto start = std::chrono::high_resolution_clock::now();
-                    auto result = tspSolver.tspTriangular(g, path);
+                    auto result = tspSolver.tspTriangular(g, path,startVert);
                     auto end = std::chrono::high_resolution_clock::now();
                     std::chrono::duration<double> triangular_duration = end - start;
                     lo() << "Triangular TSP Result: " << result << "\n";
@@ -362,7 +465,7 @@ void Menu::solverMenu(int choosenDB){
                 } else if (input == "3") {
                     invalid = false;
                     auto start = std::chrono::high_resolution_clock::now();
-                    auto result = tspSolver.tspChristofides(g, path);
+                    auto result = tspSolver.tspChristofides(g, path,startVert);
                     auto end = std::chrono::high_resolution_clock::now();
                     std::chrono::duration<double> christofides_duration = end - start;
                     lo() << "Christofides TSP Result: " << result << "\n";
@@ -373,16 +476,14 @@ void Menu::solverMenu(int choosenDB){
                 } else if (input == "4") {
                     invalid = false;
                     //forma4
-                } else if (input == "5") {
-                    return;
-                } else {
+                }  else {
                     invalid = true;
-                    cout << "Error: Choose an option between 1 and 3;\n"
+                    cout << "Error: Choose an option between 1 and 5;\n"
                             "-------------------------------------------------------------------------------------------------------\n"
                             "Select the way you want to solve the problem:\n"
                             "1-Using backtracking;\n"
                             "2-Using triangular approximation;\n"
-                            "3-Using method 3\n"
+                            "3-Using christofides\n"
                             "4-Using method 4\n"
                             "5-Return to Main Menu\n"
                             "-------------------------------------------------------------------------------------------------------\n";

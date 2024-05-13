@@ -24,7 +24,7 @@ public:
      * @param path The resulting path of the TSP solution.
      * @return The minimum distance of the TSP solution.
      */
-    static double tspBacktracking(const Graph& graph, std::vector<int>& path);
+    static double tspBacktracking(const Graph& graph, std::vector<int>& path,std::string startVert);
 
     /**
      * @brief Finds the Minimum Spanning Tree (MST) of a given graph using Prim's algorithm.
@@ -41,7 +41,7 @@ public:
      * @param path The resulting path of the TSP solution.
      * @return The total distance of the TSP solution.
      */
-    double tspTriangular(Graph& graph, std::vector<int>& path);
+    double tspTriangular(Graph& graph, std::vector<int>& path,std::string startVert);
 
     /**
      * @brief Computes the Haversine distance between two vertices.
@@ -85,7 +85,7 @@ public:
      * @param path The computed TSP tour path.
      * @return The total cost of the TSP tour.
      */
-    double tspChristofides(Graph& g, std::vector<int>& path);
+    double tspChristofides(Graph& g, std::vector<int>& path,std::string startVert);
 
 private:
     /**

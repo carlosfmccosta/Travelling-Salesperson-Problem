@@ -50,7 +50,7 @@ void TSPSolver::tspBTRec(const Graph& graph, unsigned int n, unsigned int count,
 }
 
 // Function to solve TSP using backtracking algorithm
-double TSPSolver::tspBacktracking(const Graph& graph, std::vector<int>& path) {
+double TSPSolver::tspBacktracking(const Graph& graph, std::vector<int>& path,const std::string startVert) {
    // auto start = std::chrono::high_resolution_clock::now();
     unsigned int n = graph.numVertices();
     std::vector<bool> visited(n, false);
@@ -114,7 +114,7 @@ std::vector<std::vector<Edge>> TSPSolver::prim(Graph& g) {
 }
 
 
-double TSPSolver::tspTriangular(Graph& g, std::vector<int>& path) {
+double TSPSolver::tspTriangular(Graph& g, std::vector<int>& path,const std::string startVert) {
     const std::vector<std::vector<Edge>>& mst = prim(g);
     std::vector<bool> visited(g.vertices.size(), false);
     preorderWalkRec(mst, 0, visited, path);
@@ -268,7 +268,7 @@ void findEulerianTour(std::vector<std::vector<Edge>>& eulerian_graph, std::vecto
     std::reverse(path.begin(), path.end());
 }
 
-double TSPSolver::tspChristofides(Graph& g, std::vector<int>& path) {
+double TSPSolver::tspChristofides(Graph& g, std::vector<int>& path,const std::string startVert) {
     std::vector<std::vector<Edge>> mst = prim(g);
     std::vector<int> result;
     const std::vector<std::vector<Edge>>& mwpm = findMWPM(g, mst);
