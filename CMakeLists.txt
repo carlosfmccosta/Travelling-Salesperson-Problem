@@ -19,6 +19,7 @@ add_executable(DA2324_PRJ2_G106 main.cpp
         src/TSPSolver.cpp
         src/Menu.cpp
         src/Menu.h
+        src/LogStream.h
 )
 
 add_executable(GraphTest tests/Graph_test.cpp

@@ -3,18 +3,20 @@
 //
 #include <iostream>
 #include <chrono>
+#include <fstream>
 #include "Menu.h"
 #include "DataManager.h"
 
 using namespace std;
 
 
-void printPath(const std::vector<int>& path) {
-    std::cout << "Path: ";
+// Function to print the path to both terminal and file
+void printPath(const std::vector<int>& path, LogStream& log) {
+    log << "Path: ";
     for(const auto& vertex : path) {
-        std::cout << vertex << " ";
+        log << vertex << " ";
     }
-    std::cout << std::endl;
+    log << "\n";
 }
 
 Menu::Menu() : g(), tspSolver(), command("0"){
@@ -22,7 +24,7 @@ Menu::Menu() : g(), tspSolver(), command("0"){
 }
 void Menu::init() {
     bool end = false;
-    while (!end) {
+    //while (!end) {
         switch (stoi(command)) {
             case 0:
                 mainMenu();
@@ -32,7 +34,7 @@ void Menu::init() {
                 endMessage();
                 break;
         }
-    }
+  //  }
 }
 
 void Menu::mainMenu() {
@@ -47,6 +49,7 @@ void Menu::mainMenu() {
                "4: Exit;\n"
                "-------------------------------------------------------------------------------------------------------\n";
     cin >> input;
+
     while(true){
         string vertexFilePath;
         string edgeFilePath;
@@ -79,17 +82,17 @@ void Menu::mainMenu() {
                     }
                     if(input=="1"){
                         edgeFilePath="../dataset/Real_World_Graphs/graph1/edges.csv";
-                            cout << "Do you want to use the nodes file?\n"
-                                    "1-Yes\n"
-                                    "2-No\n";
-                            cin >> input;
+                        cout << "Do you want to use the nodes file?\n"
+                                "1-Yes\n"
+                                "2-No\n";
+                        cin >> input;
                         while(true){
                             if (input >= "1" && input <= "2")break;
                             cout << "Error: Choose an option between 1 and 2;\n";
                             cin >> input;
                         }
                         if(input=="1"){
-                             vertexFilePath = "../dataset/Real_World_Graphs/graph1/nodes.csv";
+                            vertexFilePath = "../dataset/Real_World_Graphs/graph1/nodes.csv";
                         }
                     }
                     else if(input=="2"){
@@ -104,7 +107,7 @@ void Menu::mainMenu() {
                             cin >> input;
                         }
                         if(input=="1"){
-                             vertexFilePath = "../dataset/Real_World_Graphs/graph2/nodes.csv";
+                            vertexFilePath = "../dataset/Real_World_Graphs/graph2/nodes.csv";
                         }
                     }
                     else if(input=="3"){
@@ -119,7 +122,7 @@ void Menu::mainMenu() {
                             cin >> input;
                         }
                         if(input=="1"){
-                             vertexFilePath = "../dataset/Real_World_Graphs/graph3/nodes.csv";
+                            vertexFilePath = "../dataset/Real_World_Graphs/graph3/nodes.csv";
                         }
                     }
                     dataManager.populateFromFiles(&g,edgeFilePath,vertexFilePath);
@@ -175,6 +178,7 @@ void Menu::solverMenu(int choosenDB){
     bool invalid;
     if(choosenDB==2||choosenDB==3){
         while (true) {
+            lo() << "\n";
             cout << "\n-------------------------------------------------------------------------------------------------------\n"
                     "Select the way you want to solve the travelling salesman problem:\n"
                     "1-Using triangular approximation;\n"
@@ -191,22 +195,22 @@ void Menu::solverMenu(int choosenDB){
                     auto result = tspSolver.tspTriangular(g, path);
                     auto end = std::chrono::high_resolution_clock::now();
                     std::chrono::duration<double> triangular_duration = end - start;
-                    cout << "Triangular TSP Result: " << result << std::endl;
-                    cout << "Triangular TSP Path: ";
-                    printPath(path);
-                    std::cout << "Time taken for Triangular TSP: " << triangular_duration.count() << " seconds"
-                              << std::endl;
+                    lo() << "Triangular TSP Result: " << result << "\n";
+                    lo() << "Triangular TSP Path: ";
+                    printPath(path, lo());
+                    lo() << "Time taken for Triangular TSP: " << triangular_duration.count() << " seconds"
+                         << "\n";
                 } else if (input == "2") {
                     invalid = false;
                     auto start = std::chrono::high_resolution_clock::now();
                     auto result = tspSolver.tspChristofides(g, path);
                     auto end = std::chrono::high_resolution_clock::now();
                     std::chrono::duration<double> christofides_duration = end - start;
-                    cout << "Christofides TSP Result: " << result << std::endl;
-                    cout << "Christofides TSP Path: ";
-                    printPath(path);
-                    std::cout << "Time taken for Christofides TSP: " << christofides_duration.count() << " seconds"
-                              << std::endl;
+                    lo() << "Christofides TSP Result: " << result << "\n";
+                    lo() << "Christofides TSP Path: ";
+                    printPath(path, lo());
+                    lo() << "Time taken for Christofides TSP: " << christofides_duration.count() << " seconds"
+                         << "\n";
                 } else if (input == "3") {
                     invalid = false;
                     //forma4
@@ -232,76 +236,77 @@ void Menu::solverMenu(int choosenDB){
         }
     }
     else if(choosenDB==1){
-       while(true) {
-           cout
-                   << "\n-------------------------------------------------------------------------------------------------------\n"
-                      "Select the way you want to solve the problem:\n"
-                      "1-Using backtracking;\n"
-                      "2-Using triangular approximation;\n"
-                      "3-Using Christofides\n"
-                      "4-Using method 4\n"
-                      "5-Return to Main Menu\n"
-                      "-------------------------------------------------------------------------------------------------------\n";
-           cin >> input;
-           vector<int> path;
-           while (true) {
-               if (input == "1") {
-                   invalid = false;
-                   auto start = std::chrono::high_resolution_clock::now();
-                   auto result = tspSolver.tspBacktracking(g, path);
-                   auto end = std::chrono::high_resolution_clock::now();
-                   std::chrono::duration<double> backtracking_duration = end - start;
-                   cout << "Backtracking TSP Result: " << result << std::endl;
-                   cout << "Backtracking TSP Path: ";
-                   printPath(path);
-                   std::cout << "Time taken for Backtracking TSP: " << backtracking_duration.count() << " seconds"
-                             << std::endl;
+        while(true) {
+            lo() << "\n";
+            cout
+                    << "\n-------------------------------------------------------------------------------------------------------\n"
+                       "Select the way you want to solve the problem:\n"
+                       "1-Using backtracking;\n"
+                       "2-Using triangular approximation;\n"
+                       "3-Using Christofides\n"
+                       "4-Using method 4\n"
+                       "5-Return to Main Menu\n"
+                       "-------------------------------------------------------------------------------------------------------\n";
+            cin >> input;
+            vector<int> path;
+            while (true) {
+                if (input == "1") {
+                    invalid = false;
+                    auto start = std::chrono::high_resolution_clock::now();
+                    auto result = tspSolver.tspBacktracking(g, path);
+                    auto end = std::chrono::high_resolution_clock::now();
+                    std::chrono::duration<double> backtracking_duration = end - start;
+                    lo() << "Backtracking TSP Result: " << result << "\n";
+                    lo() << "Backtracking TSP Path: ";
+                    printPath(path, lo());
+                    lo() << "Time taken for Backtracking TSP: " << backtracking_duration.count() << " seconds"
+                         << "\n";
 
-               } else if (input == "2") {
-                   invalid = false;
-                   auto start = std::chrono::high_resolution_clock::now();
-                   auto result = tspSolver.tspTriangular(g, path);
-                   auto end = std::chrono::high_resolution_clock::now();
-                   std::chrono::duration<double> triangular_duration = end - start;
-                   cout << "Triangular TSP Result: " << result << std::endl;
-                   cout << "Triangular TSP Path: ";
-                   printPath(path);
-                   std::cout << "Time taken for Triangular TSP: " << triangular_duration.count() << " seconds"
-                             << std::endl;
-               } else if (input == "3") {
-                   invalid = false;
-                   auto start = std::chrono::high_resolution_clock::now();
-                   auto result = tspSolver.tspChristofides(g, path);
-                   auto end = std::chrono::high_resolution_clock::now();
-                   std::chrono::duration<double> christofides_duration = end - start;
-                   cout << "Christofides TSP Result: " << result << std::endl;
-                   cout << "Christofides TSP Path: ";
-                   printPath(path);
-                   std::cout << "Time taken for Christofides TSP: " << christofides_duration.count() << " seconds"
-                             << std::endl;
-               } else if (input == "4") {
-                   invalid = false;
-                   //forma4
-               } else if (input == "5") {
-                   return;
-               } else {
-                   invalid = true;
-                   cout << "Error: Choose an option between 1 and 3;\n"
-                           "-------------------------------------------------------------------------------------------------------\n"
-                           "Select the way you want to solve the problem:\n"
-                           "1-Using backtracking;\n"
-                           "2-Using triangular approximation;\n"
-                           "3-Using method 3\n"
-                           "4-Using method 4\n"
-                           "5-Return to Main Menu\n"
-                           "-------------------------------------------------------------------------------------------------------\n";
-                   cin >> input;
-               }
-               if (!invalid) {
-                   break;
-               }
-           }
-       }
+                } else if (input == "2") {
+                    invalid = false;
+                    auto start = std::chrono::high_resolution_clock::now();
+                    auto result = tspSolver.tspTriangular(g, path);
+                    auto end = std::chrono::high_resolution_clock::now();
+                    std::chrono::duration<double> triangular_duration = end - start;
+                    lo() << "Triangular TSP Result: " << result << "\n";
+                    lo() << "Triangular TSP Path: ";
+                    printPath(path, lo());
+                    lo() << "Time taken for Triangular TSP: " << triangular_duration.count() << " seconds"
+                         << "\n";
+                } else if (input == "3") {
+                    invalid = false;
+                    auto start = std::chrono::high_resolution_clock::now();
+                    auto result = tspSolver.tspChristofides(g, path);
+                    auto end = std::chrono::high_resolution_clock::now();
+                    std::chrono::duration<double> christofides_duration = end - start;
+                    lo() << "Christofides TSP Result: " << result << "\n";
+                    lo() << "Christofides TSP Path: ";
+                    printPath(path, lo());
+                    lo() << "Time taken for Christofides TSP: " << christofides_duration.count() << " seconds"
+                         << "\n";
+                } else if (input == "4") {
+                    invalid = false;
+                    //forma4
+                } else if (input == "5") {
+                    return;
+                } else {
+                    invalid = true;
+                    cout << "Error: Choose an option between 1 and 3;\n"
+                            "-------------------------------------------------------------------------------------------------------\n"
+                            "Select the way you want to solve the problem:\n"
+                            "1-Using backtracking;\n"
+                            "2-Using triangular approximation;\n"
+                            "3-Using method 3\n"
+                            "4-Using method 4\n"
+                            "5-Return to Main Menu\n"
+                            "-------------------------------------------------------------------------------------------------------\n";
+                    cin >> input;
+                }
+                if (!invalid) {
+                    break;
+                }
+            }
+        }
     }
 }
 
