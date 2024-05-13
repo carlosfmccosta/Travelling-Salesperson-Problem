@@ -48,6 +48,7 @@ void Menu::mainMenu() {
                "-------------------------------------------------------------------------------------------------------\n";
     cin >> input;
     while(true){
+        string num_vert="-1";
         string vertexFilePath;
         string edgeFilePath;
         int choosenDB=0;
@@ -62,6 +63,91 @@ void Menu::mainMenu() {
                 case 2:
                     invalid=false;
                     choosenDB = 2;
+                    cout<<"What graph do you want to choose?\n"
+                          "Select an option between 1 and 12:\n"
+                          "1-edges_25;\n"
+                          "2-edges_50;\n"
+                          "3-edges_75;\n"
+                          "4-edges_100;\n"
+                          "5-edges_200;\n"
+                          "6-edges_300;\n"
+                          "7-edges_400;\n"
+                          "8-edges_500;\n"
+                          "9-edges_600;\n"
+                          "10-edges_700;\n"
+                          "11-edges_800;\n"
+                          "12-edges_900;\n";
+                    cin >> input;
+                    while(true){
+                        if (input >= "1" && input <= "12")break;
+                        cout << "Error: Choose an option between 1 and 12;\n";
+                        cin >> input;
+                    }
+                    switch (stoi(input)) {
+                        case 1:
+                            edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_25.csv";
+                            num_vert = "25";
+                            break;
+                        case 2:
+                            edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_50.csv";
+                            num_vert = "50";
+                            break;
+                        case 3:
+                            edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_75.csv";
+                            num_vert = "75";
+                            break;
+                        case 4:
+                            edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_100.csv";
+                            num_vert = "100";
+                            break;
+                        case 5:
+                            edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_200.csv";
+                            num_vert = "200";
+                            break;
+                        case 6:
+                            edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_300.csv";
+                            num_vert = "300";
+                            break;
+                        case 7:
+                            edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_400.csv";
+                            num_vert = "400";
+                            break;
+                        case 8:
+                            edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_500.csv";
+                            num_vert = "500";
+                            break;
+                        case 9:
+                            edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_600.csv";
+                            num_vert = "600";
+                            break;
+                        case 10:
+                            edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_700.csv";
+                            num_vert = "700";
+                            break;
+                        case 11:
+                            edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_800.csv";
+                            num_vert = "800";
+                            break;
+                        case 12:
+                            edgeFilePath = "../dataset/Extra_Fully_Connected_Graphs/edges_900.csv";
+                            num_vert = "900";
+                            break;
+                        default:
+                            break;
+                    }
+                    cout << "Do you want to use the nodes file?\n"
+                            "1-Yes\n"
+                            "2-No\n";
+                    cin >> input;
+                    while(true){
+                        if (input >= "1" && input <= "2")break;
+                        cout << "Error: Choose an option between 1 and 2;\n";
+                        cin >> input;
+                    }
+                    if(input=="1"){
+                        vertexFilePath = "../dataset/Extra_Fully_Connected_Graphs/nodes.csv";
+                    }
+                    dataManager.populateFromFiles(&g,edgeFilePath,vertexFilePath,num_vert);
                     break;
                 case 3:
                     invalid=false;
@@ -122,7 +208,7 @@ void Menu::mainMenu() {
                              vertexFilePath = "../dataset/Real_World_Graphs/graph3/nodes.csv";
                         }
                     }
-                    dataManager.populateFromFiles(&g,edgeFilePath,vertexFilePath);
+                    dataManager.populateFromFiles(&g,edgeFilePath,vertexFilePath,num_vert);
                     break;
                 case 1:
                     invalid=false;
@@ -147,7 +233,7 @@ void Menu::mainMenu() {
                     else if(input=="3"){
                         edgeFilePath = "../dataset/Toy_Graphs/tourism.csv";
                     }
-                    dataManager.populateFromFiles(&g, edgeFilePath);
+                    dataManager.populateFromFiles(&g, edgeFilePath,vertexFilePath,num_vert);
                     break;
             }
 

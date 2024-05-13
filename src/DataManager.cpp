@@ -5,10 +5,10 @@
 #include "DataManager.h"
 
 
-void DataManager::populateFromFiles(Graph* graph, const std::string& edgeFilePath, const std::string& vertexFilePath) {
+void DataManager::populateFromFiles(Graph* graph, const std::string& edgeFilePath, const std::string& vertexFilePath, const std::string numVert) {
     if (!vertexFilePath.empty()) {
         populateFromEdgeFile(edgeFilePath, graph);
-        populateFromVertexFile(vertexFilePath, graph);
+        populateFromVertexFile(vertexFilePath, graph,numVert);
     } else {
         populateFromEdgeOnly(edgeFilePath, graph);
     }
@@ -60,7 +60,7 @@ void DataManager::populateFromEdgeFile(const std::string& filePath, Graph* graph
     fin.close();
 }
 
-void DataManager::populateFromVertexFile(const std::string& filePath, Graph* graph) {
+void DataManager::populateFromVertexFile(const std::string& filePath, Graph* graph,const std::string numVert) {
     std::ifstream fin(filePath);
     if (!fin.is_open()) {
         std::cerr << "Failed to open file: " << filePath << std::endl;
@@ -79,6 +79,10 @@ void DataManager::populateFromVertexFile(const std::string& filePath, Graph* gra
             std::cerr << "Error reading vertex data!" << std::endl;
             return;
         }
+
+        if (std::to_string(vertex.getId()) == numVert) {
+            return;
+        }
         graph->addVertex(vertex);
       //  std::cout << "Added vertex: " << vertex.getId() << " (Longitude: " << vertex.getLongitude() << ", Latitude: " << vertex.getLatitude() << ")" << std::endl;
     }
@@ -90,6 +94,9 @@ void DataManager::populateFromVertexFile(const std::string& filePath, Graph* gra
         if (!(iss >> vertex)) {
             std::cerr << "Error reading vertex data!" << std::endl;
             break;
+        }
+        if (std::to_string(vertex.getId()) == numVert) {
+            return;
         }
         graph->addVertex(vertex);
         //std::cout << "Added vertex: " << vertex.getId() << " (Longitude: " << vertex.getLongitude() << ", Latitude: " << vertex.getLatitude() << ")" << std::endl;
