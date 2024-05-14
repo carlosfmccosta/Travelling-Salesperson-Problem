@@ -133,7 +133,7 @@ TEST_F(TSPSolverTestClass, BasicTest) {
     graph.addEdge(Edge(1, 2, 15.0)); // Edge from vertex 1 to vertex 2 with distance 15.0
     graph.addEdge(Edge(2, 3, 20.0)); // Edge from vertex 2 to vertex 3 with distance 20.0
 
-    std::vector<std::vector<Edge>> mstEdges = tspSolver.prim(graph);
+    std::vector<std::vector<Edge>> mstEdges = tspSolver.prim(graph, 0);
 
     ASSERT_EQ(mstEdges.size(), graph.getVertices()->size());
 
