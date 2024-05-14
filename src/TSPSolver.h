@@ -1,16 +1,10 @@
-//
-// Created by goncalo on 01-05-2024.
-//
-
 #ifndef DA2324_PRJ2_G106_TSP_SOLVER_H
 #define DA2324_PRJ2_G106_TSP_SOLVER_H
-
 
 #include <cmath>
 #include "Graph.h"
 #include <algorithm>
 #include <random>
-
 
 /**
  * @brief Class for solving the Traveling Salesperson Problem (TSP).
@@ -22,26 +16,29 @@ public:
      *
      * @param graph The graph representing the TSP problem.
      * @param path The resulting path of the TSP solution.
+     * @param startVert The starting vertex for the algorithm.
      * @return The minimum distance of the TSP solution.
      */
-    static double tspBacktracking(const Graph& graph, std::vector<int>& path,std::string startVert);
+    static double tspBacktracking(const Graph& graph, std::vector<int>& path, const std::string& startVert);
 
     /**
      * @brief Finds the Minimum Spanning Tree (MST) of a given graph using Prim's algorithm.
      *
      * @param graph The graph for which to find the MST.
+     * @param startIndex The starting index for the algorithm.
      * @return Adjacency list representing the MST of the graph.
      */
-    std::vector<std::vector<Edge>> prim(Graph& graph);
+    std::vector<std::vector<Edge>> prim(Graph& graph, unsigned int startIndex);
 
     /**
      * @brief Computes a TSP solution using the triangular inequality heuristic.
      *
      * @param graph The graph representing the TSP problem.
      * @param path The resulting path of the TSP solution.
+     * @param startVert The starting vertex for the algorithm.
      * @return The total distance of the TSP solution.
      */
-    double tspTriangular(Graph& graph, std::vector<int>& path,std::string startVert);
+    double tspTriangular(Graph& graph, std::vector<int>& path, std::string startVert);
 
     /**
      * @brief Computes the Haversine distance between two vertices.
@@ -73,7 +70,6 @@ public:
     */
     std::vector<std::vector<Edge>> findMWPM(Graph& graph, const std::vector<std::vector<Edge>>& mst);
 
-
     /**
      * @brief Solves the Traveling Salesman Problem (TSP) using the Christofides algorithm.
      *
@@ -83,9 +79,10 @@ public:
      *
      * @param g The graph representing the TSP problem.
      * @param path The computed TSP tour path.
+     * @param startVert The starting vertex for the algorithm.
      * @return The total cost of the TSP tour.
      */
-    double tspChristofides(Graph& g, std::vector<int>& path,std::string startVert);
+    double tspChristofides(Graph& g, std::vector<int>& path, const std::string& startVert);
 
 private:
     /**
@@ -104,7 +101,7 @@ private:
      * @param currentPath The current path being explored.
      * @param visited Vector indicating which vertices have been visited.
      */
-    static void tspBTRec(const Graph& graph, unsigned int n, unsigned int count, unsigned int currentPos, double currentValue, double &minValue, std::vector<int>& path, std::vector<int>& currentPath, std::vector<bool>& visited);
+    static void tspBTRec(const Graph& graph, unsigned int startIndex, unsigned int n, unsigned int count, unsigned int currentPos, double currentValue, double &minValue, std::vector<int>& path, std::vector<int>& currentPath, std::vector<bool>& visited);
 
     /**
      * @brief Checks if there is a path from the current node to the root node in the graph.
@@ -113,7 +110,7 @@ private:
      * @param currentPos The current position in the graph.
      * @return True if there is a path to the root node, false otherwise.
      */
-    static bool hasPathToRoot(const Graph& graph, unsigned int currentPos);
+    static bool hasPathToRoot(const Graph& graph, unsigned int root, unsigned int currentPos);
 
     /**
      * @brief Converts degrees to radians.
@@ -136,14 +133,28 @@ private:
     void preorderWalkRec(const std::vector<std::vector<Edge>>& mst, int currentVertex, std::vector<bool>& visited, std::vector<int>& tour);
 
     /**
-     * @brief Finds the Minimum Weight Perfect Matching (MWPM) among the odd-degree vertices of the given MST.
+     * @brief Finds the nearest odd-degree neighbor of a given vertex among the specified odd vertices.
      *
-     * @param mst The Minimum Spanning Tree (MST) represented as an adjacency list.
-     * @return The minimum weight perfect matching among the odd-degree vertices.
+     * This function finds the nearest odd-degree neighbor of a given vertex among the specified odd vertices.
+     *
+     * @param graph The graph representing the TSP problem.
+     * @param oddVertices The list of odd-degree vertices.
+     * @param origin The origin vertex for which to find the nearest odd neighbor.
+     * @return Pointer to the nearest odd neighbor edge.
      */
+    const Edge* findNearestOddNeighbor(const Graph& graph, const std::vector<int>* oddVertices, const int origin);
 
-
-    const Edge* findNearestOddNeighbor(const Graph& graph, const std::vector<int>* odd_vertices,  const int origin);
+    /**
+     * @brief Finds the Eulerian tour in the modified graph after adding the shortcuts.
+     *
+     * This function finds the Eulerian tour in the modified graph after adding the shortcuts to the Minimum Spanning
+     * Tree (MST). The Eulerian tour is found using Hierholzer's algorithm.
+     *
+     * @param eulerianGraph The modified graph with added shortcuts.
+     * @param path The resulting Eulerian tour path.
+     * @param startIndex The starting index for the algorithm.
+     */
+    void findEulerianTour(std::vector<std::vector<Edge>>& eulerianGraph, std::vector<int>& path, unsigned int startIndex);
 
     /**
     * @brief Computes the total cost of a given tour, skipping already visited edges.
@@ -152,14 +163,12 @@ private:
     * distance traveled along the tour path, skipping edges that have already been visited.
     *
     * @param path The tour path represented as a sequence of vertex IDs.
-    * @param path_final The final tour path after skipping already visited edges.
+    * @param pathFinal The final tour path after skipping already visited edges.
     * @param graph The graph representing the TSP problem.
+    * @param startIndex The starting index for the algorithm.
     * @return The total cost of the tour path.
     */
-    double computePathCostEuler(const std::vector<int>& path, std::vector<int>& path_final, const Graph& graph);
-
-
+    double computePathCostEuler(const std::vector<int>& path, std::vector<int>& pathFinal, const Graph& graph, unsigned int startIndex);
 };
-
 
 #endif //DA2324_PRJ2_G106_TSP_SOLVER_H

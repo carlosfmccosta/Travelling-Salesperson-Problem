@@ -33,7 +33,7 @@ void DataManager::populateFromEdgeFile(const std::string& filePath, Graph* graph
     std::string line;
     // Check and skip header if it exists
     if (std::getline(fin, line) && isHeader(line)) {
-        std::cout << "Skipping header: " << line << std::endl;
+        //std::cout << "Skipping header: " << line << std::endl;
     }
     else {
         std::istringstream iss(line);
@@ -70,7 +70,7 @@ void DataManager::populateFromVertexFile(const std::string& filePath, Graph* gra
     std::string line;
     // Check and skip header if it exists
     if (std::getline(fin, line) && isHeader(line)) {
-        std::cout << "Skipping header: " << line << std::endl;
+       // std::cout << "Skipping header: " << line << std::endl;
     }
     else {
         std::istringstream iss(line);
@@ -117,7 +117,7 @@ void DataManager::populateFromEdgeOnly(const std::string& filePath, Graph* graph
     std::string line;
     // Check and skip header if it exists
     if (std::getline(fin, line) && isHeader(line)) {
-        std::cout << "Skipping header: " << line << std::endl;
+       // std::cout << "Skipping header: " << line << std::endl;
     }
     else {
         std::istringstream iss(line);

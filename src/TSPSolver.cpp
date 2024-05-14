@@ -9,10 +9,10 @@
 #include <stack>
 #include <cfloat>
 
-bool TSPSolver::hasPathToRoot(const Graph& graph, unsigned int currentPos) {
+bool TSPSolver::hasPathToRoot(const Graph& graph, unsigned int root, unsigned int currentPos) {
     for(size_t i = 0; i < graph.getEdges()->at(currentPos).size(); i++){
         Edge dest = graph.getEdges()->at(currentPos)[i];
-        if(dest.getDestination() == 0){
+        if(dest.getDestination() == root){
             return true;
         }
     }
@@ -20,12 +20,19 @@ bool TSPSolver::hasPathToRoot(const Graph& graph, unsigned int currentPos) {
 }
 
 // Recursive function for backtracking TSP algorithm
-void TSPSolver::tspBTRec(const Graph& graph, unsigned int n, unsigned int count, unsigned int currentPos, double currentValue, double &minValue, std::vector<int>& path, std::vector<int>& currentPath, std::vector<bool>& visited) {
+void TSPSolver::tspBTRec(const Graph& graph, unsigned int startIndex, unsigned int n, unsigned int count, unsigned int currentPos, double currentValue, double &minValue, std::vector<int>& path, std::vector<int>& currentPath, std::vector<bool>& visited) {
     if(currentValue >= minValue) return;
    // std::cout << "N: " << n << " COUNT: " << count << " currentPos: " << currentPos <<" currentValue: " << currentValue << " minValue: " << minValue << " path.size: " << path.size() << " currentPath.size: " << currentPath.size() << " visited.size: " << visited.size() << "\n";
   //  std::cout << "adjacent size of currentPos: " << graph.getEdges()[currentPos].size() << "\n";
-    if(count == n && hasPathToRoot(graph, currentPos)){
-        currentValue += graph.getEdges()->at(currentPos)[0].getDistance();
+    if(count == n && hasPathToRoot(graph, startIndex, currentPos)){
+
+        //Allows different Roots (root 0 is still O(1) due to the edges being ordered in the files given)
+        for(auto dest : graph.getEdges()->at(currentPos)){
+            if(dest.getDestination() == startIndex){
+                currentValue += dest.getDistance();
+                break;
+            }
+        }
         if (currentValue < minValue) {
             minValue = currentValue;
             path = currentPath;
@@ -41,7 +48,7 @@ void TSPSolver::tspBTRec(const Graph& graph, unsigned int n, unsigned int count,
             visited[dest.getDestination()] = true;
             currentPath.push_back(dest.getDestination());
           // std::cout << "Visiting Node " << dest.getDestination() << " from node " << currentPos << std::endl;
-            tspBTRec(graph, n, count + 1, dest.getDestination(), currentValue + dest.getDistance(), minValue, path, currentPath, visited);
+            tspBTRec(graph, startIndex, n, count + 1, dest.getDestination(), currentValue + dest.getDistance(), minValue, path, currentPath, visited);
             currentPath.pop_back();
             visited[dest.getDestination()] = false;
         }
@@ -50,25 +57,26 @@ void TSPSolver::tspBTRec(const Graph& graph, unsigned int n, unsigned int count,
 }
 
 // Function to solve TSP using backtracking algorithm
-double TSPSolver::tspBacktracking(const Graph& graph, std::vector<int>& path,const std::string startVert) {
-   // auto start = std::chrono::high_resolution_clock::now();
+double TSPSolver::tspBacktracking(const Graph& graph, std::vector<int>& path,const std::string& startVert) {
+    path.clear();
+    int startIndex = stoi(startVert);
+    if(startIndex < 0 || startIndex >= graph.vertices.size())return -1;
     unsigned int n = graph.numVertices();
     std::vector<bool> visited(n, false);
-    std::vector<int> currentPath = {0};
-    path.clear();
-    visited[0] = true;
+    std::vector<int> currentPath = {startIndex};
+    visited[startIndex] = true;
     unsigned int count = 1;
-    unsigned int currentPos = 0;
+    unsigned int currentPos = startIndex;
     double currentValue = 0;
     double minValue = INT_MAX;
-    tspBTRec(graph, n, count, currentPos, currentValue, minValue, path, currentPath, visited);
+    tspBTRec(graph, startIndex, n, count, currentPos, currentValue, minValue, path, currentPath, visited);
    // auto end = std::chrono::high_resolution_clock::now();
    // std::chrono::duration<double> backtracking_duration = end - start;
    // std::cout << " time " << backtracking_duration.count() << "\n";
     return minValue;
 }
 //int i = 0;
-std::vector<std::vector<Edge>> TSPSolver::prim(Graph& g) {
+std::vector<std::vector<Edge>> TSPSolver::prim(Graph& g, unsigned int startIndex) {
     MutablePriorityQueue<Vertex> q;
     std::vector<std::vector<Edge>> mstEdges(g.vertices.size()); // Vector to store the adjacency list of the edges in the MST
     // Initialize vertices
@@ -77,7 +85,7 @@ std::vector<std::vector<Edge>> TSPSolver::prim(Graph& g) {
         v.dist = FLT_MAX;
         v.path = nullptr;
     }
-    Vertex& r = g.vertices[0];
+    Vertex& r = g.vertices[startIndex];
     r.dist = 0;
     r.visited = true;
 
@@ -115,9 +123,12 @@ std::vector<std::vector<Edge>> TSPSolver::prim(Graph& g) {
 
 
 double TSPSolver::tspTriangular(Graph& g, std::vector<int>& path,const std::string startVert) {
-    const std::vector<std::vector<Edge>>& mst = prim(g);
+    int startIndex = stoi(startVert);
+    if(startIndex < 0 || startIndex >= g.vertices.size())return -1;
+
+    const std::vector<std::vector<Edge>>& mst = prim(g, startIndex);
     std::vector<bool> visited(g.vertices.size(), false);
-    preorderWalkRec(mst, 0, visited, path);
+    preorderWalkRec(mst, startIndex, visited, path);
     double totalCost = computePathCost(path, g);
     return totalCost;
 }
@@ -216,6 +227,7 @@ std::vector<std::vector<Edge>> TSPSolver::findMWPM(Graph& graph, const std::vect
     std::vector<int> odd_vertices;
     for(auto vertex_adj : mst){
         if(vertex_adj.size() % 2 != 0){
+            //vertex_id is the source vertex of the edge. We use [0] to get it, but every edge in vertex_adj has the same source
             int vertex_id = vertex_adj[0].origin;
             odd_vertices.push_back(vertex_id);
             graph.vertices[vertex_id].visited = false;
@@ -243,9 +255,9 @@ std::vector<std::vector<Edge>> TSPSolver::findMWPM(Graph& graph, const std::vect
     return mwpm;
 }
 
-void findEulerianTour(std::vector<std::vector<Edge>>& eulerian_graph, std::vector<int>& path) {
+void TSPSolver::findEulerianTour(std::vector<std::vector<Edge>>& eulerian_graph, std::vector<int>& path, unsigned int startIndex) {
     std::stack<int> stack;
-    stack.push(0);
+    stack.push((int)startIndex);
 
     while (!stack.empty()) {
         int current_vertex = stack.top();
@@ -268,8 +280,11 @@ void findEulerianTour(std::vector<std::vector<Edge>>& eulerian_graph, std::vecto
     std::reverse(path.begin(), path.end());
 }
 
-double TSPSolver::tspChristofides(Graph& g, std::vector<int>& path,const std::string startVert) {
-    std::vector<std::vector<Edge>> mst = prim(g);
+double TSPSolver::tspChristofides(Graph& g, std::vector<int>& path,const std::string& startVert) {
+    int startIndex = stoi(startVert);
+    if(startIndex < 0 || startIndex >= g.vertices.size())return -1;
+
+    std::vector<std::vector<Edge>> mst = prim(g, startIndex);
     std::vector<int> result;
     const std::vector<std::vector<Edge>>& mwpm = findMWPM(g, mst);
 
@@ -285,21 +300,22 @@ double TSPSolver::tspChristofides(Graph& g, std::vector<int>& path,const std::st
         }
         std::cout << "\n";
     }*/
-    findEulerianTour(mst, result);
-    double totalCost = computePathCostEuler(result, path, g);
+    findEulerianTour(mst, result, startIndex);
+    double totalCost = computePathCostEuler(result, path, g, startIndex);
     return totalCost;
 }
 
 
-double TSPSolver::computePathCostEuler(const std::vector<int>& path, std::vector<int>& path_final, const Graph& graph) {
+double TSPSolver::computePathCostEuler(const std::vector<int>& path, std::vector<int>& path_final, const Graph& graph, unsigned int startIndex) {
     double totalCost = 0.0;
     std::vector<bool> visited(graph.vertices.size(), false);
-    visited[0] = true;
-    path_final.push_back(0);
+    visited[startIndex] = true;
+    path_final.push_back((int)startIndex);
     for (size_t i = 0; i < path.size() - 1; ++i) {
         int currentVertex = path[i];
         int nextVertex = path[i + 1];
         if(!visited[nextVertex]) {
+            //std::cout << "Computing Path from " << currentVertex << " to " << nextVertex << " BEFORE: " << totalCost << " NOW ";
             path_final.push_back(nextVertex);
             visited[nextVertex] = true;
             bool foundEdge = false;
@@ -315,11 +331,12 @@ double TSPSolver::computePathCostEuler(const std::vector<int>& path, std::vector
                 double distance = computeDistance(graph.vertices.at(currentVertex), graph.vertices.at(nextVertex));
                 totalCost += distance;
             }
+            std::cout << totalCost << "\n";
         }
     }
 
     bool foundEdge = false;
-
+    //std::cout << "Computing Path from " << path_final.back() << " to " << path_final.front() << " BEFORE: " << totalCost << " NOW ";
     for (const Edge &edge: graph.edges[path_final.back()]) {
         if (edge.getDestination() == path_final.front()) {
             totalCost += edge.getDistance();
@@ -332,5 +349,6 @@ double TSPSolver::computePathCostEuler(const std::vector<int>& path, std::vector
         double distance = computeDistance(graph.vertices.at(path_final.back()), graph.vertices.at(path_final.front()));
         totalCost += distance;
     }
+    //std::cout << totalCost << "\n\n";
     return totalCost;
 }
