@@ -5,6 +5,7 @@
 #include "Graph.h"
 #include <algorithm>
 #include <random>
+#include <memory>
 
 /**
  * @brief Class for solving the Traveling Salesperson Problem (TSP).
@@ -47,7 +48,7 @@ public:
      * @param v2 The second vertex.
      * @return The distance between the two vertices.
      */
-    double computeDistance(const Vertex& v1, const Vertex& v2);
+    double haversine(const Vertex& v1, const Vertex& v2);
 
     /**
      * @brief Computes the total cost of a given tour.
@@ -142,7 +143,7 @@ private:
      * @param origin The origin vertex for which to find the nearest odd neighbor.
      * @return Pointer to the nearest odd neighbor edge.
      */
-    const Edge* findNearestOddNeighbor(const Graph& graph, const std::vector<int>* oddVertices, const int origin);
+    std::shared_ptr<Edge> findNearestOddNeighbor(const Graph& graph, const std::vector<int>* oddVertices, const int origin);
 
     /**
      * @brief Finds the Eulerian tour in the modified graph after adding the shortcuts.
