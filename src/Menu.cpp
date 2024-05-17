@@ -330,14 +330,16 @@ void Menu::solverMenu(int choosenDB){
                        "Select the way you want to solve the travelling salesman problem:\n"
                        "1-Using triangular approximation;\n"
                        "2-Using Christofides\n"
-                       "3-Using method 4\n"
-                       "4-Return to Main Menu\n"
+                       "3-Using Nearest Neighbor\n"
+                       "4-Using method 4\n"
+                       "5-Return to Main Menu\n"
                        "-------------------------------------------------------------------------------------------------------\n";
 
             cin >> input;
-            if (input == "4") {
+            if (input == "5") {
                 return;
             }
+
             cout << "Do you want to specify the starting node?\n"
                     "1-Yes\n"
                     "2-No\n";
@@ -356,6 +358,18 @@ void Menu::solverMenu(int choosenDB){
                 cout<<"From which node would you like to start?\n"
                       "Please enter the node id\n";
                 cin >> startVert;
+                while(true){
+                    if(!isDigit(startVert)){
+                        cout << "Error: Invalid starting vertex\n";
+                        cin >> startVert;
+                    }
+                    else if(g.getVertices()->size() <= stoi(startVert)){
+                        cout << "Error: Provided starting vertex not found in the graph\n";
+                        cin >> startVert;
+                    }
+                    else{break;}
+
+                }
             }
             vector<int> path;
             while(true) {
@@ -393,15 +407,20 @@ void Menu::solverMenu(int choosenDB){
                     lo() << "Time taken for Nearest Neighbor TSP: " << nearestNeighbor_duration.count() << " seconds"
                          << "\n";
                     std::cout << "path size is " << path.size() << "\n";
-                }  else {
+                }
+                else if(input=="4"){
+
+                }
+                else {
                     invalid = true;
                     cout << "Error: Choose an option between 1 and 4;\n"
                             "-------------------------------------------------------------------------------------------------------\n"
                             "Select the way you want to solve the problem:\n"
                             "1-Using triangular approximation;\n"
-                            "2-Using christofides\n"
-                            "3-Using method 4\n"
-                            "4-Return to Main Menu\n"
+                            "2-Using Christofides\n"
+                            "3-Using Nearest Neighbor\n"
+                            "4-Using method 4\n"
+                            "5-Return to Main Menu\n"
                             "-------------------------------------------------------------------------------------------------------\n";
                     cin >> input;
                 }
@@ -420,11 +439,12 @@ void Menu::solverMenu(int choosenDB){
                        "1-Using backtracking;\n"
                        "2-Using triangular approximation;\n"
                        "3-Using Christofides\n"
-                       "4-Using method 4\n"
-                       "5-Return to Main Menu\n"
+                       "4-Using Nearest Neighbor\n"
+                       "5-Using Method 5\n"
+                       "6-Return to Main Menu\n"
                        "-------------------------------------------------------------------------------------------------------\n";
             cin >> input;
-            if (input == "5") {
+            if (input == "6") {
                 return;
             }
             cout << "Do you want to specify the starting node?\n"
@@ -445,6 +465,18 @@ void Menu::solverMenu(int choosenDB){
                 cout<<"From which node would you like to start?\n"
                       "Please enter the node id\n";
                 cin >> startVert;
+                while(true){
+                    if(!isDigit(startVert)){
+                        cout << "Error: Invalid starting vertex\n";
+                        cin >> startVert;
+                    }
+                    else if(g.getVertices()->size() <= stoi(startVert)){
+                        cout << "Error: Provided starting vertex not found in the graph\n";
+                        cin >> startVert;
+                    }
+                    else{break;}
+
+                }
             }
             vector<int> path;
             while (true) {
@@ -493,6 +525,9 @@ void Menu::solverMenu(int choosenDB){
                     printPath(path, lo());
                     lo() << "Time taken for Nearest Neighbor TSP: " << nearestNeighbor_duration.count() << " seconds"
                          << "\n";
+                }
+                else if(input=="5"){
+
                 }
                 else {
                     invalid = true;

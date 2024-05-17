@@ -10,6 +10,7 @@
 #include "Edge.h"
 #include "algorithm"
 #include <cmath>
+#include <unordered_map>
 /**
  * @class Graph
  * @brief Represents a graph data structure.
