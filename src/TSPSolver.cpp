@@ -292,3 +292,42 @@ double TSPSolver::computePathCostEuler(const std::vector<int>& path, std::vector
     //std::cout << totalCost << "\n\n";
     return totalCost;
 }
+
+// Function to solve TSP using Nearest Neighbor algorithm
+double TSPSolver::tspNearestNeighbor(const Graph& graph, std::vector<int>& path, const std::string& startVert) {
+    int startIndex = std::stoi(startVert);
+    if(startIndex < 0 || startIndex >= graph.vertices.size()) return -1;
+
+    unsigned int n = graph.numVertices();
+    std::vector<bool> visited(n, false);
+    path.clear();
+    path.push_back(startIndex);
+    visited[startIndex] = true;
+    double totalCost = 0.0;
+    int currentPos = startIndex;
+
+    for(unsigned int i = 1; i < n; ++i) {
+        double nearestDist = DBL_MAX;
+        int nearestVertex = -1;
+
+        for(const Edge& edge : graph.getEdges()->at(currentPos)) {
+            if(!visited[edge.getDestination()] && edge.getDistance() < nearestDist) {
+                nearestDist = edge.getDistance();
+                nearestVertex = edge.getDestination();
+            }
+        }
+
+        if(nearestVertex != -1) {
+            visited[nearestVertex] = true;
+            path.push_back(nearestVertex);
+            totalCost += nearestDist;
+            currentPos = nearestVertex;
+        }
+    }
+
+    // Add the return edge to the start vertex
+    totalCost += graph.findEdgeWeight(currentPos, startIndex);
+    path.push_back(startIndex);
+
+    return totalCost;
+}

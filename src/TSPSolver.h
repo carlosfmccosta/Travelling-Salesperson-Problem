@@ -85,6 +85,7 @@ public:
      */
     double tspChristofides(Graph& g, std::vector<int>& path, const std::string& startVert);
 
+    double tspNearestNeighbor(const Graph& graph, std::vector<int>& path, const std::string& startVert);
 private:
     /**
      * @brief Recursive function for solving the TSP using the backtracking algorithm.

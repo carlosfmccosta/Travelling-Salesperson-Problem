@@ -383,7 +383,15 @@ void Menu::solverMenu(int choosenDB){
                          << "\n";
                 } else if (input == "3") {
                     invalid = false;
-                    //forma4
+                    auto start = std::chrono::high_resolution_clock::now();
+                    auto result = tspSolver.tspNearestNeighbor(g, path,startVert);
+                    auto end = std::chrono::high_resolution_clock::now();
+                    std::chrono::duration<double> nearestNeighbor_duration = end - start;
+                    lo() << "Nearest Neighbor TSP Result: " << result << "\n";
+                    lo() << "Nearest Neighbor TSP Path: ";
+                    printPath(path, lo());
+                    lo() << "Time taken for Nearest Neighbor TSP: " << nearestNeighbor_duration.count() << " seconds"
+                         << "\n";
                 }  else {
                     invalid = true;
                     cout << "Error: Choose an option between 1 and 4;\n"
@@ -475,8 +483,17 @@ void Menu::solverMenu(int choosenDB){
                          << "\n";
                 } else if (input == "4") {
                     invalid = false;
-                    //forma4
-                }  else {
+                    auto start = std::chrono::high_resolution_clock::now();
+                    auto result = tspSolver.tspNearestNeighbor(g, path,startVert);
+                    auto end = std::chrono::high_resolution_clock::now();
+                    std::chrono::duration<double> nearestNeighbor_duration = end - start;
+                    lo() << "Nearest Neighbor TSP Result: " << result << "\n";
+                    lo() << "Nearest Neighbor TSP Path: ";
+                    printPath(path, lo());
+                    lo() << "Time taken for Nearest Neighbor TSP: " << nearestNeighbor_duration.count() << " seconds"
+                         << "\n";
+                }
+                else {
                     invalid = true;
                     cout << "Error: Choose an option between 1 and 5;\n"
                             "-------------------------------------------------------------------------------------------------------\n"
@@ -484,8 +501,9 @@ void Menu::solverMenu(int choosenDB){
                             "1-Using backtracking;\n"
                             "2-Using triangular approximation;\n"
                             "3-Using christofides\n"
-                            "4-Using method 4\n"
-                            "5-Return to Main Menu\n"
+                            "4-Using Nearest Neighbor\n"
+                            "5-Using method 5\n"
+                            "6-Return to Main Menu\n"
                             "-------------------------------------------------------------------------------------------------------\n";
                     cin >> input;
                 }
