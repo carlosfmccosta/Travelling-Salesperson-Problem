@@ -51,3 +51,12 @@ TEST(GraphTest, GetEdges) {
 }
 
 
+TEST(GraphTest, DistanceCalculation) {
+    Graph graph;
+    Vertex v1(0, 0.0, 0.0);
+    Vertex v2(1, 1.0, 1.0);
+    double expectedDistance = 157250.0;
+    double computedDistance = graph.computeDistance(v1, v2);
+    double tolerance = 1;
+    ASSERT_NEAR(computedDistance, expectedDistance, tolerance);
+}

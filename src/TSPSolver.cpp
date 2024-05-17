@@ -11,7 +11,7 @@
 
 
 bool TSPSolver::hasPathToRoot(const Graph& graph, unsigned int root, unsigned int currentPos) {
-    auto it = graph.edge_weights.find(std::make_pair(currentPos, 0));
+    auto it = graph.edge_weights.find(std::make_pair(currentPos, root));
     return it != graph.edge_weights.end();
 }
 
@@ -23,12 +23,6 @@ void TSPSolver::tspBTRec(const Graph& graph, unsigned int startIndex, unsigned i
     if(count == n && hasPathToRoot(graph, startIndex, currentPos)){
         currentValue += graph.findEdgeWeight(currentPos, startIndex);
         //Allows different Roots (root 0 is still O(1) due to the edges being ordered in the files given)
-        for(auto dest : graph.getEdges()->at(currentPos)){
-            if(dest.getDestination() == startIndex){
-                currentValue += dest.getDistance();
-                break;
-            }
-        }
         if (currentValue < minValue) {
             minValue = currentValue;
             path = currentPath;

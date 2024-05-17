@@ -150,15 +150,7 @@ TEST_F(TSPSolverTestClass, BasicTest) {
     }
 }
 
-TEST_F(TSPSolverTestClass, DistanceCalculation) {
-    TSPSolver tspSolver;
-    Vertex v1(0, 0.0, 0.0);
-    Vertex v2(1, 1.0, 1.0);
-    double expectedDistance = 157250.0;
-    double computedDistance = tspSolver.haversine(v1, v2);
-    double tolerance = 1;
-    ASSERT_NEAR(computedDistance, expectedDistance, tolerance);
-}
+
 
 // Test case for computePathCost function
 TEST_F(TSPSolverTestClass, CostCalculation) {
@@ -203,7 +195,8 @@ TEST_F(TSPSolverTestClass, CostCalculationUsingHaversine) {
 
     std::vector<int> path = {0, 1, 2, 3, 0};
 
-    double expectedCost = 60 + tspSolver.haversine(v0, v3);
+
+    double expectedCost = 60 + graph.computeDistance(v0, v3);
 
     double computedCost = tspSolver.computePathCost(path, graph);
 
