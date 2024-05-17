@@ -7,6 +7,7 @@
 
 #include <fstream>
 #include <sstream>
+#include <memory>
 #include "MutablePriorityQueue.h"
 #include "Edge.h"
 
@@ -23,7 +24,7 @@ protected:
     int queueIndex = 0; ///< Index of the vertex in the MutablePriorityQueue
     bool visited = false; ///< Bool that indicates whether a vertex has been visited or not
     double dist = 0.0; ///< The distance of a vertex
-    Edge* path = nullptr;
+    std::shared_ptr<Edge> path = nullptr;
 
 public:
 

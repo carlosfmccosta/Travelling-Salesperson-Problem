@@ -94,7 +94,7 @@ std::vector<std::vector<Edge>> TSPSolver::prim(Graph& g, unsigned int startIndex
             //std::cout << "Distance from " << u->getId() << " to " << i << " is " << v_distance << "\n";
             if (!v.visited && v_distance < v.dist) {
                // std::cout << v.getId() << " not visited\n";
-                Edge* e = new Edge(u->getId(), i, v_distance);
+                std::shared_ptr<Edge> e = std::make_shared<Edge>(u->getId(), i, v_distance);
                 v.path = e; // Update the root of the vertex
                 v.dist = (e->getDistance()); // Update the distance
                 q.decreaseKey(&v); // Decrease the key in the priority queue
