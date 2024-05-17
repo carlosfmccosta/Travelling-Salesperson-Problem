@@ -392,6 +392,7 @@ void Menu::solverMenu(int choosenDB){
                     printPath(path, lo());
                     lo() << "Time taken for Nearest Neighbor TSP: " << nearestNeighbor_duration.count() << " seconds"
                          << "\n";
+                    std::cout << "path size is " << path.size() << "\n";
                 }  else {
                     invalid = true;
                     cout << "Error: Choose an option between 1 and 4;\n"
