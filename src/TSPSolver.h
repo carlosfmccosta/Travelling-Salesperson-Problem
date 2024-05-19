@@ -19,6 +19,8 @@ public:
      * @param path The resulting path of the TSP solution.
      * @param startVert The starting vertex for the algorithm.
      * @return The minimum distance of the TSP solution.
+     *
+     * Time Complexity: O(V!) where V corresponds to the number of vertexes
      */
     static double tspBacktracking(const Graph& graph, std::vector<int>& path, const std::string& startVert);
 
@@ -28,6 +30,8 @@ public:
      * @param graph The graph for which to find the MST.
      * @param startIndex The starting index for the algorithm.
      * @return Adjacency list representing the MST of the graph.
+     *
+     * Time Complexity: O(E * log(V))
      */
     std::vector<std::vector<Edge>> prim(Graph& graph, unsigned int startIndex);
 
@@ -38,17 +42,11 @@ public:
      * @param path The resulting path of the TSP solution.
      * @param startVert The starting vertex for the algorithm.
      * @return The total distance of the TSP solution.
+     *
+     * Time Complexity: O(V * E + E * log(E)) where V is the number of vertexes and e the number of edges
+     * in the Minimum Spanning Tree. (Corresponds to the time Complexity of PreorderWalkRec)
      */
     double tspTriangular(Graph& graph, std::vector<int>& path, std::string startVert);
-
-    /**
-     * @brief Computes the Haversine distance between two vertices.
-     *
-     * @param v1 The first vertex.
-     * @param v2 The second vertex.
-     * @return The distance between the two vertices.
-     */
-    double haversine(const Vertex& v1, const Vertex& v2);
 
     /**
      * @brief Computes the total cost of a given tour.
@@ -56,6 +54,8 @@ public:
      * @param path The tour represented as a vector of vertex IDs.
      * @param graph The graph representing the TSP problem.
      * @return The total cost of the tour.
+     *
+     * Time Complexity: O(V) where V is the number of vertexes in the graph (path has size V + 1)
      */
     double computePathCost(const std::vector<int>& path, const Graph& graph);
 
@@ -68,6 +68,9 @@ public:
     * @param graph The graph representing the TSP problem.
     * @param mst The Minimum Spanning Tree (MST) represented as an adjacency list.
     * @return The minimum weight perfect matching among the odd-degree vertices.
+    *
+    * Time Complexity: O(V + O²) where V is the number of vertexes in the graph
+    * and O the number of Odd vertexes in the graph.
     */
     std::vector<std::vector<Edge>> findMWPM(Graph& graph, const std::vector<std::vector<Edge>>& mst);
 
@@ -82,9 +85,22 @@ public:
      * @param path The computed TSP tour path.
      * @param startVert The starting vertex for the algorithm.
      * @return The total cost of the TSP tour.
+     *
+     * Time Complexity: O(V * E + V + O²), where V is the number of vertexes in the graph,
+     * E is the number of Edges in the graph, and O the number of odd vertexes in the graph
      */
     double tspChristofides(Graph& g, std::vector<int>& path, const std::string& startVert);
 
+    /**
+     * @brief Computes a TSP solution using the nearest neighbor heuristic.
+     *
+     * @param graph The graph representing the TSP problem.
+     * @param path The resulting path of the TSP solution.
+     * @param startVert The starting vertex for the algorithm.
+     * @return The total distance of the TSP solution.
+     *
+     * Time Complexity: O(V^2)
+     */
     double tspNearestNeighbor(const Graph& graph, std::vector<int>& path, const std::string& startVert);
 
     /**
@@ -98,6 +114,9 @@ public:
      * @param path The computed TSP tour path.
      * @param startVert The starting vertex for the algorithm.
      * @return The total cost of the TSP tour. If no tour is found, it returns value -1.
+     *
+     * Time Complexity: O(V* E + V + O * E) where V is the number of vertexes in the graph,
+     * O is the number of odd vertexes in the graph, and E the number of Edges in the graph.
      */
     double tspChristofides_RealWorld(Graph &g, std::vector<int> &path, const std::string &startVert);
 
@@ -117,6 +136,8 @@ private:
      * @param path Reference to the optimal path found.
      * @param currentPath The current path being explored.
      * @param visited Vector indicating which vertices have been visited.
+     *
+     * Time Complexity: O(V!)
      */
     static void tspBTRec(const Graph& graph, unsigned int startIndex, unsigned int n, unsigned int count, unsigned int currentPos, double currentValue, double &minValue, std::vector<int>& path, std::vector<int>& currentPath, std::vector<bool>& visited);
 
@@ -126,18 +147,10 @@ private:
      * @param graph The graph representing the TSP problem.
      * @param currentPos The current position in the graph.
      * @return True if there is a path to the root node, false otherwise.
+     *
+     * Time Complexity: O(V)
      */
     static bool hasPathToRoot(const Graph& graph, unsigned int root, unsigned int currentPos);
-
-    /**
-     * @brief Converts degrees to radians.
-     *
-     * This function converts an angle given in degrees to radians.
-     *
-     * @param coord The angle in degrees.
-     * @return The angle in radians.
-     */
-    double convertToRadians(double coord);
 
     /**
      * @brief Performs a preorder walk traversal starting from a given vertex using the MST edges.
@@ -146,6 +159,9 @@ private:
      * @param currentVertex The current vertex being visited.
      * @param visited Vector indicating which vertices have been visited.
      * @param tour Vector containing the preorder walk tour.
+     *
+     * Time Complexity: O(V * E + E * log(E)) where V is the number of vertexes and e the number of edges
+     * in the Minimum Spanning Tree
      */
     void preorderWalkRec(const std::vector<std::vector<Edge>>& mst, int currentVertex, std::vector<bool>& visited, std::vector<int>& tour);
 
@@ -158,6 +174,8 @@ private:
      * @param oddVertices The list of odd-degree vertices.
      * @param origin The origin vertex for which to find the nearest odd neighbor.
      * @return Pointer to the nearest odd neighbor edge.
+     *
+     * Time Complexity: O(O²) where O is the number of Vertexes in Odd Vertices
      */
     std::shared_ptr<Edge> findNearestOddNeighbor(const Graph& graph, const std::vector<int>* oddVertices, const int origin);
 
@@ -170,6 +188,9 @@ private:
      * @param eulerianGraph The modified graph with added shortcuts.
      * @param path The resulting Eulerian tour path.
      * @param startIndex The starting index for the algorithm.
+     *
+     * Time Complexity: O(V* E) where V is the number of vertexes in the graph and
+     * E is the number of edges in Eulerian Graph
      */
     void findEulerianTour(std::vector<std::vector<Edge>>& eulerianGraph, std::vector<int>& path, unsigned int startIndex);
 
@@ -184,6 +205,8 @@ private:
     * @param graph The graph representing the TSP problem.
     * @param startIndex The starting index for the algorithm.
     * @return The total cost of the tour path.
+    *
+    * Time Complexity: O(N) where N is the size of path
     */
     double computePathCostEuler(const std::vector<int>& path, std::vector<int>& pathFinal, const Graph& graph, unsigned int startIndex);
 
@@ -193,15 +216,17 @@ private:
      * This function finds the Eulerian tour in the modified graph after adding the shortcuts to the Minimum Spanning
      * Tree (MST). The Eulerian tour is found using an adaptation of Hierholzer's algorithm.
      *
-     * @param originalGraph Original graph for which we are trying to solve TSP
-     * @param eulerian_graph The modified graph with the added shortcuts
-     * @param paths Paths found while building the eulerian path
+     * @param originalGraph Original graph for which we are trying to solve TSP.
+     * @param eulerian_graph The modified graph with the added shortcuts.
+     * @param paths Paths found while building the eulerian path.
      * @param startIndex The starting index for the algorithm.
-     * @return True if a valid Eulerian tour was found, false otherwise
+     * @return True if a valid Eulerian tour was found, false otherwise.
+     *
+     * Time Complexity: O(V * E) where V is the number of vertexes in the graph and
+     * E is the number of edges in Eulerian Graph
      */
     bool findEulerianTour_RealWorld(const Graph &originalGraph, std::vector<std::vector<Edge>> &eulerian_graph,
                                     std::vector<std::vector<int>> &paths, unsigned int startIndex);
-
 
     /**
      * @brief Finds the Minimum Spanning Tree (MST) of a given graph using Prim's algorithm. Uses only edges explicitly in the graph.
@@ -209,9 +234,10 @@ private:
      * @param graph The graph for which to find the MST.
      * @param startIndex The starting index for the algorithm.
      * @return Adjacency list representing the MST of the graph.
+     *
+     * Time Complexity: O(E * log(V))
      */
     std::vector<std::vector<Edge>> prim_RealWorld(Graph &g, unsigned int startIndex);
-
 
     /**
     * @brief Finds the Minimum Weight Perfect Matching (MWPM) among the odd-degree vertices of the given MST.
@@ -222,9 +248,25 @@ private:
     * @param graph The graph representing the TSP problem.
     * @param mst The Minimum Spanning Tree (MST) represented as an adjacency list.
     * @return The minimum weight perfect matching among the odd-degree vertices.
+    *
+    * Time Complexity: O(V + O * E) where V is the number of vertexes in the graph,
+    * O is the number of odd vertexes in the graph, and E the number of Edges of the odd vertexes
     */
     std::vector<std::vector<Edge>> findMWPM_RealWorld(Graph &graph, const std::vector<std::vector<Edge>> &mst);
 
+    /**
+     * @brief Finds the nearest odd-degree neighbor of a given vertex among the specified odd vertices.
+     *
+     * This function finds the nearest odd-degree neighbor of a given vertex among the specified odd vertices.
+     *
+     * @param graph The graph representing the TSP problem.
+     * @param odd_vertices The list of odd-degree vertices.
+     * @param origin The origin vertex for which to find the nearest odd neighbor.
+     * @return Pointer to the nearest odd neighbor edge.
+     *
+     * Time Complexity: O(O * E) where O is the number of Vertexes in Odd Vertices
+     * and E the number of edges connecting Odd Vertices
+     */
     const Edge *findNearestOddNeighbor_RealWorld(const Graph &graph, const std::vector<int> *odd_vertices, int origin);
 };
 

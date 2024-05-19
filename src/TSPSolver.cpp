@@ -282,7 +282,7 @@ double TSPSolver::computePathCostEuler(const std::vector<int>& path, std::vector
             path_final.push_back(nextVertex);
             visited[nextVertex] = true;
             totalCost += graph.findEdgeWeight(currentVertex, nextVertex);
-            std::cout << totalCost << "\n";
+            //std::cout << totalCost << "\n";
         }
     }
 

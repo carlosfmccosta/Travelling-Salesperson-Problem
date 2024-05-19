@@ -101,6 +101,8 @@ public:
      * @param v1 The first vertex.
      * @param v2 The second vertex.
      * @return The distance between the two vertices.
+     *
+     * Time Complexity: O(1)
      */
     double computeDistance(const Vertex& v1, const Vertex& v2) const;
 
@@ -110,6 +112,8 @@ public:
     *
     * @param coord The angle in degrees.
     * @return The angle in radians.
+    *
+    * Time Complexity: O(1)
     */
     double convertToRadians(double coord) const;
 
@@ -118,6 +122,8 @@ public:
      * @param source Source vertex
      * @param target Target vertex
      * @return Weight of the edge between source and target vertices
+     *
+     * Time Complexity: O(1)
      */
     double findEdgeWeight(int source, int target) const;
 
