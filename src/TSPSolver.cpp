@@ -333,3 +333,254 @@ double TSPSolver::tspNearestNeighbor(const Graph& graph, std::vector<int>& path,
 
     return totalCost;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+const Edge* TSPSolver::findNearestOddNeighbor_RealWorld(const Graph& graph, const std::vector<int>* odd_vertices, int origin){
+    double min_distance = INT_MAX;
+    const Edge* min_edge = nullptr;
+    for(auto& edge : graph.edges[origin]){
+        int target = edge.getDestination();
+        auto it = std::find(odd_vertices->begin(), odd_vertices->end(), target);
+        if((!graph.vertices[target].visited) && (it != odd_vertices->end())){
+            if(edge.distance < min_distance){
+                min_distance = edge.distance;
+                min_edge = &edge;
+            }
+        }
+    }
+    return min_edge;
+}
+
+
+std::vector<std::vector<Edge>> TSPSolver::prim_RealWorld(Graph& g, unsigned int startIndex) {
+    MutablePriorityQueue<Vertex> q;
+    std::vector<std::vector<Edge>> mstEdges(g.vertices.size()); // Vector to store the adjacency list of the edges in the MST
+    // Initialize vertices
+    for (Vertex& v : g.vertices) {
+        v.visited = false;
+        v.dist = FLT_MAX;
+        v.path = nullptr;
+    }
+    Vertex& r = g.vertices[startIndex];
+    r.dist = 0;
+    r.visited = true;
+
+    // Insert all vertices into the priority queue
+    for (Vertex& v : g.vertices) {
+        q.insert(&v);
+    }
+
+    while (!q.empty()) {
+        Vertex* u = q.extractMin();
+        u->visited = true;
+        //std::cout << i++ << " vertex id : " << u->getId() << "\n";
+        // Traverse adjacent edges
+        for (Edge& e : g.edges[u->getId()]) {
+            Vertex& v = g.vertices[e.getDestination()];
+
+            if (!v.visited && e.getDistance() < v.dist) {
+                v.path = std::make_shared<Edge>(e);// Update the root of the vertex
+                v.dist = (e.getDistance()); // Update the distance
+                q.decreaseKey(&v); // Decrease the key in the priority queue
+            }
+        }
+    }
+
+    // Construct the MST vertices vector
+    for (Vertex& v : g.vertices) {
+        if (v.path) {
+            mstEdges[v.getId()].push_back(v.path->getReverseEdge());
+            mstEdges[v.path->origin].push_back(*v.path);
+        }
+    }
+
+    return mstEdges;
+}
+
+
+std::vector<std::vector<Edge>> TSPSolver::findMWPM_RealWorld(Graph& graph, const std::vector<std::vector<Edge>>& mst){
+    std::vector<int> odd_vertices;
+    for(auto vertex_adj : mst){
+        if(vertex_adj.size() % 2 != 0){
+            //vertex_id is the source vertex of the edge. We use [0] to get it, but every edge in vertex_adj has the same source
+            int vertex_id = vertex_adj[0].origin;
+            odd_vertices.push_back(vertex_id);
+            graph.vertices[vertex_id].visited = false;
+        }
+    }
+    std::vector<std::vector<Edge>> mwpm(graph.vertices.size());
+    for(auto vertex: odd_vertices){
+        if(!graph.vertices[vertex].visited){
+            const Edge* nearest_neighbor = findNearestOddNeighbor_RealWorld(graph, &odd_vertices, vertex);
+            if(nearest_neighbor != nullptr){
+                mwpm[vertex].push_back(*nearest_neighbor);
+                mwpm[nearest_neighbor->getDestination()].push_back(nearest_neighbor->getReverseEdge());
+                graph.vertices[vertex].visited = true;
+                graph.vertices[nearest_neighbor->getDestination()].visited = true;
+            }
+        }
+    }/*
+    for(int i = 0; i < mwpm.size(); i++){
+        std::cout << "Vertex " << i << "  ";
+        for(int j = 0; j < mwpm[i].size(); j++){
+            std::cout << "connected to " << mwpm[i][j].getDestination() << " ";
+        }
+        std::cout << "\n";
+    }*/
+    return mwpm;
+}
+
+
+
+
+
+
+double TSPSolver::tspChristofides_RealWorld(Graph& g, std::vector<int>& path,const std::string& startVert) {
+    int startIndex = stoi(startVert);
+    if(startIndex < 0 || startIndex >= g.vertices.size())return -1;
+
+    std::vector<std::vector<Edge>> mst = prim_RealWorld(g, startIndex);
+
+    if (mst.size() < g.vertices.size() - 1) return -1;
+
+    std::vector<std::vector<int>> result;
+    const std::vector<std::vector<Edge>>& mwpm = findMWPM_RealWorld(g, mst);
+
+    for(int i = 0; i < g.vertices.size(); i++){
+        if(mwpm[i].size() > 0)
+            mst[i].push_back(mwpm[i][0]);
+    }
+/*
+    for(int i = 0; i < mst.size(); i++){
+        std::cout << "Vertex " << i << "  ";
+        for(int j = 0; j < mst[i].size(); j++){
+            std::cout << "connected to " << mst[i][j].getDestination() << " ";
+        }
+        std::cout << "\n";
+    }*/
+    if (findEulerianTour_RealWorld(g, mst, result, startIndex)) {
+        std::vector<int> result1 = result[0];
+        double totalCost = computePathCostEuler(result1, path, g, startIndex);
+        return totalCost;
+    } else return -1;
+}
+
+
+
+
+
+
+bool TSPSolver::findEulerianTour_RealWorld(const Graph& originalGraph, std::vector<std::vector<Edge>>& eulerian_graph, std::vector<std::vector<int>>& paths, unsigned int startIndex) {
+    std::stack<int> stack;
+    std::vector<int> currentPath;
+    stack.push((int)startIndex);
+    currentPath.push_back(startIndex);
+
+    while (!stack.empty()) {
+        int current_vertex = stack.top();
+        if (!eulerian_graph[current_vertex].empty()) {
+            int next_vertex = eulerian_graph[current_vertex].back().getDestination();
+            stack.push(next_vertex);
+            auto edge_to_remove = std::find_if(eulerian_graph[next_vertex].begin(), eulerian_graph[next_vertex].end(), [&](const Edge& edge) {
+                return edge.getDestination() == current_vertex;
+            });
+
+            if (edge_to_remove != eulerian_graph[next_vertex].end()) {
+                eulerian_graph[next_vertex].erase(edge_to_remove);
+            }
+            eulerian_graph[current_vertex].pop_back();
+        } else {
+            stack.pop();
+            if (currentPath.size() > 1) {
+                int last_vertex = currentPath.back();
+                bool edge_exists = false;
+
+                for (const Edge& edge : originalGraph.edges[last_vertex]) {
+                    if (edge.getDestination() == current_vertex) {
+                        edge_exists = true;
+                        break;
+                    }
+                }
+
+                if (!edge_exists) {
+                    //if we cant connect the vertex were adding to the current path, we save that path and start a new one
+                    paths.push_back(currentPath);
+                    currentPath.clear();
+                }
+            }
+
+            currentPath.push_back(current_vertex);
+        }
+    }
+
+    if (!currentPath.empty()) {
+        paths.push_back(currentPath);
+    }
+
+    // Trying to connect the separate paths
+    while (paths.size() > 1) {
+        bool connected = false;
+
+        for (size_t i = 0; i < paths.size(); ++i) {
+            for (size_t j = i + 1; j < paths.size(); ++j) {
+                int end1 = paths[i].back();
+                int start2 = paths[j].front();
+                int end2 = paths[j].back();
+                int start1 = paths[i].front();
+
+                // Check if there's an edge from end1 to start2
+                bool edge_exists = false;
+                for (const Edge& edge : originalGraph.edges[end1]) {
+                    if (edge.getDestination() == start2) {
+                        edge_exists = true;
+                        break;
+                    }
+                }
+
+                if (edge_exists) {
+                    paths[i].insert(paths[i].end(), paths[j].begin(), paths[j].end());
+                    paths.erase(paths.begin() + j);
+                    connected = true;
+                    break;
+                }
+
+                // Check if there's an edge from end2 to start1
+                edge_exists = false;
+                for (const Edge& edge : originalGraph.edges[end2]) {
+                    if (edge.getDestination() == start1) {
+                        edge_exists = true;
+                        break;
+                    }
+                }
+
+                if (edge_exists) {
+                    paths[j].insert(paths[j].end(), paths[i].begin(), paths[i].end());
+                    paths.erase(paths.begin() + i);
+                    connected = true;
+                    break;
+                }
+            }
+
+            if (connected) {
+                break;
+            }
+        }
+
+        if (!connected) {
+            return false;
+        }
+    }
+
+    return true;
+}

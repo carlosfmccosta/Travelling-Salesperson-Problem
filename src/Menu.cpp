@@ -331,7 +331,7 @@ void Menu::solverMenu(int choosenDB){
                        "1-Using triangular approximation;\n"
                        "2-Using Christofides\n"
                        "3-Using Nearest Neighbor\n"
-                       "4-Using method 4\n"
+                       "4-Using Christofides algorithm adapted to Real World scenarios\n"
                        "5-Return to Main Menu\n"
                        "-------------------------------------------------------------------------------------------------------\n";
 
@@ -407,9 +407,25 @@ void Menu::solverMenu(int choosenDB){
                     lo() << "Time taken for Nearest Neighbor TSP: " << nearestNeighbor_duration.count() << " seconds"
                          << "\n";
                     std::cout << "path size is " << path.size() << "\n";
-                }
-                else if(input=="4"){
+                } else if(input=="4"){
+                    invalid = false;
+                    auto start = std::chrono::high_resolution_clock::now();
+                    auto result = tspSolver.tspChristofides_RealWorld(g, path,startVert);
+                    auto end = std::chrono::high_resolution_clock::now();
 
+                    if (result == -1) {
+                        std::chrono::duration<double> duration = end - start;
+                        lo() << "No feasible TSP path was found.\n";
+                        lo() << "Time taken for this algorithm: " << duration.count() << " seconds"
+                             << "\n";
+                    } else {
+                        std::chrono::duration<double> duration = end - start;
+                        lo() << "TSP Result: " << result << "\n";
+                        lo() << "TSP Path: ";
+                        printPath(path, lo());
+                        lo() << "Time taken for this algorithm: " << duration.count() << " seconds"
+                             << "\n";
+                    }
                 }
                 else {
                     invalid = true;
@@ -440,7 +456,7 @@ void Menu::solverMenu(int choosenDB){
                        "2-Using triangular approximation;\n"
                        "3-Using Christofides\n"
                        "4-Using Nearest Neighbor\n"
-                       "5-Using Method 5\n"
+                       "5-Using Christofides algorithm adapted to Real World scenarios\n"
                        "6-Return to Main Menu\n"
                        "-------------------------------------------------------------------------------------------------------\n";
             cin >> input;
@@ -527,7 +543,24 @@ void Menu::solverMenu(int choosenDB){
                          << "\n";
                 }
                 else if(input=="5"){
+                    invalid = false;
+                    auto start = std::chrono::high_resolution_clock::now();
+                    auto result = tspSolver.tspChristofides_RealWorld(g, path,startVert);
+                    auto end = std::chrono::high_resolution_clock::now();
 
+                    if (result == -1) {
+                        std::chrono::duration<double> duration = end - start;
+                        lo() << "No feasible TSP path was found.\n";
+                        lo() << "Time taken for this algorithm: " << duration.count() << " seconds"
+                             << "\n";
+                    } else {
+                        std::chrono::duration<double> duration = end - start;
+                        lo() << "TSP Result: " << result << "\n";
+                        lo() << "TSP Path: ";
+                        printPath(path, lo());
+                        lo() << "Time taken for this algorithm: " << duration.count() << " seconds"
+                             << "\n";
+                    }
                 }
                 else {
                     invalid = true;

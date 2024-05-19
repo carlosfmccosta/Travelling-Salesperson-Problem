@@ -86,6 +86,21 @@ public:
     double tspChristofides(Graph& g, std::vector<int>& path, const std::string& startVert);
 
     double tspNearestNeighbor(const Graph& graph, std::vector<int>& path, const std::string& startVert);
+
+    /**
+     * @brief Attempts to solve the Traveling Salesman Problem (TSP) using an adaptation of Christofides algorithm for graphs that aren't necessarily complete.
+     *
+     * This function attempts to solve the Traveling Salesman Problem (TSP) using an adaptation of the Christofides algorithm. It calculates an
+     * approximate solution to the TSP by constructing a Minimum Spanning Tree (MST), finding a minimum weight perfect
+     * matching among the odd-degree vertices, and then generating an Eulerian tour with shortcuts. All this is done using only the edges explicitly in the graph.
+     *
+     * @param g The graph representing the TSP problem.
+     * @param path The computed TSP tour path.
+     * @param startVert The starting vertex for the algorithm.
+     * @return The total cost of the TSP tour. If no tour is found, it returns value -1.
+     */
+    double tspChristofides_RealWorld(Graph &g, std::vector<int> &path, const std::string &startVert);
+
 private:
     /**
      * @brief Recursive function for solving the TSP using the backtracking algorithm.
@@ -171,6 +186,46 @@ private:
     * @return The total cost of the tour path.
     */
     double computePathCostEuler(const std::vector<int>& path, std::vector<int>& pathFinal, const Graph& graph, unsigned int startIndex);
+
+    /**
+     * @brief Finds the Eulerian tour in the modified graph after adding the shortcuts.
+     *
+     * This function finds the Eulerian tour in the modified graph after adding the shortcuts to the Minimum Spanning
+     * Tree (MST). The Eulerian tour is found using an adaptation of Hierholzer's algorithm.
+     *
+     * @param originalGraph Original graph for which we are trying to solve TSP
+     * @param eulerian_graph The modified graph with the added shortcuts
+     * @param paths Paths found while building the eulerian path
+     * @param startIndex The starting index for the algorithm.
+     * @return True if a valid Eulerian tour was found, false otherwise
+     */
+    bool findEulerianTour_RealWorld(const Graph &originalGraph, std::vector<std::vector<Edge>> &eulerian_graph,
+                                    std::vector<std::vector<int>> &paths, unsigned int startIndex);
+
+
+    /**
+     * @brief Finds the Minimum Spanning Tree (MST) of a given graph using Prim's algorithm. Uses only edges explicitly in the graph.
+     *
+     * @param graph The graph for which to find the MST.
+     * @param startIndex The starting index for the algorithm.
+     * @return Adjacency list representing the MST of the graph.
+     */
+    std::vector<std::vector<Edge>> prim_RealWorld(Graph &g, unsigned int startIndex);
+
+
+    /**
+    * @brief Finds the Minimum Weight Perfect Matching (MWPM) among the odd-degree vertices of the given MST.
+    *
+    * This function finds the Minimum Weight Perfect Matching (MWPM) among the odd-degree vertices of the given Minimum
+    * Spanning Tree (MST). The MWPM is calculated using the blossom algorithm.
+    *
+    * @param graph The graph representing the TSP problem.
+    * @param mst The Minimum Spanning Tree (MST) represented as an adjacency list.
+    * @return The minimum weight perfect matching among the odd-degree vertices.
+    */
+    std::vector<std::vector<Edge>> findMWPM_RealWorld(Graph &graph, const std::vector<std::vector<Edge>> &mst);
+
+    const Edge *findNearestOddNeighbor_RealWorld(const Graph &graph, const std::vector<int> *odd_vertices, int origin);
 };
 
 #endif //DA2324_PRJ2_G106_TSP_SOLVER_H

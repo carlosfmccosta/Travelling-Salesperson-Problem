@@ -222,3 +222,11 @@ Triangular TSP Result: 546172
 Triangular TSP Path: Path: 49 8 39 1 19 27 29 11 6 37 30 17 9 13 43 28 42 40 34 5 26 23 45 36 18 15 46 3 16 21 2 22 7 35 33 48 14 4 47 12 25 20 10 32 24 0 44 31 38 41 
 Time taken for Triangular TSP: 0.0005328 seconds
 
+
+No feasible TSP path was found.
+Time taken for this algorithm: 171.52 seconds
+
+
+No feasible TSP path was found.
+Time taken for this algorithm: 26.3789 seconds
+
